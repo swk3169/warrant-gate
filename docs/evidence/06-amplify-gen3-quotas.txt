@@ -1,0 +1,32 @@
+# amplifygen3 service quotas (ap-southeast-2) — Max apps per account 등
+Max timeout per hosting compute function invocation	60.0	Seconds
+Max total source upload storage per account	50.0	Gigabytes
+Max build duration per app build	30.0	None
+Max authorization requests per second per environment	200.0	None
+Max ISR cache tag length	256.0	None
+Max request size per SSR invocation	6.0	Megabytes
+Max environment variable size per environment	4.0	Kilobytes
+Max access control rules per environment	1.0	None
+Max retained compute versions per environment	50.0	None
+Max custom domains per app	100.0	None
+Max branches per account	10.0	None
+Max apps per account	5.0	None
+Max identity providers per app	1.0	None
+Max ISR cache tags per response	128.0	None
+Max backends per account	1.0	None
+Max package size per hosting compute function	512.0	Megabytes
+Max concurrent deployments per account	1.0	None
+Max ISR cached response size	10.0	Megabytes
+Max request tokens per second per app	1000.0	None
+Max environments per app	2.0	None
+Max integration configurations per account	100.0	None
+Max memory per hosting compute function invocation	2048.0	Megabytes
+
+# aws amplifygen3 app list
+No apps found in this account and region.
+Create one with 'aws amplifygen3 create'.
+
+# aws amplify list-apps
+{
+    "apps": []
+}

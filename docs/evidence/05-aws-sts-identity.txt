@@ -1,0 +1,20 @@
+# aws sts get-caller-identity (2026-12-31 16:27 KST)
+{
+    "UserId": "AIDAWCQZH7IIPR2D5JFY6",
+    "Account": "417738521104",
+    "Arn": "arn:aws:iam::417738521104:user/warrant-cli"
+}
+
+# aws configure list
+NAME       : VALUE                    : TYPE             : LOCATION
+profile    : <not set>                : None             : None
+access_key : ****************UXJJ     : env              : 
+secret_key : ****************nKCa     : env              : 
+region     : ap-southeast-2           : config-file      : ~/.aws/config
+
+# aws iam get-user warrant-cli
+warrant-cli	arn:aws:iam::417738521104:user/warrant-cli	2026-12-31T07:24:06+00:00
+# attached policies
+AdministratorAccess	arn:aws:iam::aws:policy/AdministratorAccess
+# access keys (id masked by vault)
+AKIAWCQZH7IIDENBUXJJ	Active	2026-12-31T07:25:24+00:00
