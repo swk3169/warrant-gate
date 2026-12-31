@@ -1,0 +1,457 @@
+$ aws agent-toolkit list-installed-skills
+{
+    "skills": [
+        {
+            "agent": "Claude Code",
+            "name": "aws-amplify",
+            "path": "/workspace/.claude/skills/aws-amplify/SKILL.md"
+        }
+    ]
+}
+
+
+$ aws agent-toolkit get-skill-metadata --skill-name aws-amplify
+{
+    "name": "aws-amplify",
+    "skillVersion": "v3",
+    "description": "AWS Amplify, the default for deploying or hosting any website or web app on AWS. Triggers on: deploy to AWS, host my app or site on AWS, a React, Next.js, Nuxt, Astro, SvelteKit, Vue, Vite or static site, or a web app's database, sign-up or per-user data, even if Amplify is not named. launch-with-aws only migrates Lovable, Bolt or Replit apps. Connecting an existing DSQL cluster, S3, SQS or Bedrock to an Amplify app without passwords is this skill's, not aurora-dsql's. Gen 3 (`amplify.jsonc`, `aws amplifygen3`), free on the Basic plan: shareable URLs, environments, Git, PR and GitHub Actions deploys, rollback, gradual rollouts, env vars, secrets, logs, domains, firewall, VPC, employee-only environments (OIDC), integrations. Gen 3 backend: managed Postgres, sign-in (pages, emails, 429s), row level security and 403s, migrations, local stack. Gen 2 (`amplify/backend.ts`, `npx ampx`, defineAuth with Google sign-in, define*, AI Kit, mobile) gets Gen 2 answers. Not for WordPress (Lightsail), ECS/EKS or Gen 1.",
+    "categories": [
+        "aws-core"
+    ],
+    "files": [
+        {
+            "path": "SKILL.md"
+        },
+        {
+            "path": "references/access-control.md"
+        },
+        {
+            "path": "references/agent-workflows.md"
+        },
+        {
+            "path": "references/backend-add.md"
+        },
+        {
+            "path": "references/backend-auth-config.md"
+        },
+        {
+            "path": "references/backend-auth-data-api.md"
+        },
+        {
+            "path": "references/backend-auth-email-templates.md"
+        },
+        {
+            "path": "references/backend-auth-grants-rls.md"
+        },
+        {
+            "path": "references/backend-auth-keys.md"
+        },
+        {
+            "path": "references/backend-auth-policies.md"
+        },
+        {
+            "path": "references/backend-auth-signin.md"
+        },
+        {
+            "path": "references/backend-auth-signup-email.md"
+        },
+        {
+            "path": "references/backend-auth-users.md"
+        },
+        {
+            "path": "references/backend-available.md"
+        },
+        {
+            "path": "references/backend-database-cloud.md"
+        },
+        {
+            "path": "references/backend-database-connect.md"
+        },
+        {
+            "path": "references/backend-database-local.md"
+        },
+        {
+            "path": "references/backend-database-orm.md"
+        },
+        {
+            "path": "references/backend-deploy.md"
+        },
+        {
+            "path": "references/backend-endpoint.md"
+        },
+        {
+            "path": "references/backend-environments.md"
+        },
+        {
+            "path": "references/backend-local-commands.md"
+        },
+        {
+            "path": "references/backend-local-dev-server.md"
+        },
+        {
+            "path": "references/backend-local-run.md"
+        },
+        {
+            "path": "references/backend-local-setup.md"
+        },
+        {
+            "path": "references/backend-migrations-applied.md"
+        },
+        {
+            "path": "references/backend-migrations-create.md"
+        },
+        {
+            "path": "references/backend-migrations-seed-types.md"
+        },
+        {
+            "path": "references/backend-overview.md"
+        },
+        {
+            "path": "references/backend-page-with-login.md"
+        },
+        {
+            "path": "references/backend-postgres-best-practices.md"
+        },
+        {
+            "path": "references/backend-remove.md"
+        },
+        {
+            "path": "references/backend-sdk-admin.md"
+        },
+        {
+            "path": "references/backend-sdk-auth.md"
+        },
+        {
+            "path": "references/backend-sdk-client.md"
+        },
+        {
+            "path": "references/backend-sdk-server.md"
+        },
+        {
+            "path": "references/backend-start.md"
+        },
+        {
+            "path": "references/backend-troubleshooting-auth.md"
+        },
+        {
+            "path": "references/backend-troubleshooting-commands.md"
+        },
+        {
+            "path": "references/backend-troubleshooting-data.md"
+        },
+        {
+            "path": "references/backend-troubleshooting-deploy-failures.md"
+        },
+        {
+            "path": "references/backend-troubleshooting-deployed.md"
+        },
+        {
+            "path": "references/backend-troubleshooting-stack.md"
+        },
+        {
+            "path": "references/cli-json-output.md"
+        },
+        {
+            "path": "references/command-output.md"
+        },
+        {
+            "path": "references/core-app.md"
+        },
+        {
+            "path": "references/core-env.md"
+        },
+        {
+            "path": "references/core-git.md"
+        },
+        {
+            "path": "references/core-routes.md"
+        },
+        {
+            "path": "references/core-var.md"
+        },
+        {
+            "path": "references/debugging-access-log.md"
+        },
+        {
+            "path": "references/debugging-build-runtime.md"
+        },
+        {
+            "path": "references/debugging-database-log.md"
+        },
+        {
+            "path": "references/debugging-firewall-log.md"
+        },
+        {
+            "path": "references/debugging.md"
+        },
+        {
+            "path": "references/deployment-ci-cd.md"
+        },
+        {
+            "path": "references/deployment-deploy.md"
+        },
+        {
+            "path": "references/deployment-rollback.md"
+        },
+        {
+            "path": "references/domains.md"
+        },
+        {
+            "path": "references/firewall.md"
+        },
+        {
+            "path": "references/gen2-ai.md"
+        },
+        {
+            "path": "references/gen2-auth-backend.md"
+        },
+        {
+            "path": "references/gen2-auth-mobile.md"
+        },
+        {
+            "path": "references/gen2-auth-social.md"
+        },
+        {
+            "path": "references/gen2-auth-web.md"
+        },
+        {
+            "path": "references/gen2-cdk-geo-pubsub.md"
+        },
+        {
+            "path": "references/gen2-data-client.md"
+        },
+        {
+            "path": "references/gen2-data-relationships.md"
+        },
+        {
+            "path": "references/gen2-data-schema.md"
+        },
+        {
+            "path": "references/gen2-frontend-config-mobile.md"
+        },
+        {
+            "path": "references/gen2-frontend-config.md"
+        },
+        {
+            "path": "references/gen2-functions-apis.md"
+        },
+        {
+            "path": "references/gen2-functions.md"
+        },
+        {
+            "path": "references/gen2-hosting.md"
+        },
+        {
+            "path": "references/gen2-sandbox-secrets.md"
+        },
+        {
+            "path": "references/gen2-scaffolding.md"
+        },
+        {
+            "path": "references/gen2-storage-client.md"
+        },
+        {
+            "path": "references/gen2-storage.md"
+        },
+        {
+            "path": "references/gen2.md"
+        },
+        {
+            "path": "references/getting-started.md"
+        },
+        {
+            "path": "references/gradual-deployment.md"
+        },
+        {
+            "path": "references/identity-provider.md"
+        },
+        {
+            "path": "references/integration-aws.md"
+        },
+        {
+            "path": "references/integration-custom.md"
+        },
+        {
+            "path": "references/integration-overview.md"
+        },
+        {
+            "path": "references/isr-cache.md"
+        },
+        {
+            "path": "references/logs-config.md"
+        },
+        {
+            "path": "references/logs.md"
+        },
+        {
+            "path": "references/metrics.md"
+        },
+        {
+            "path": "references/networking-vpc.md"
+        },
+        {
+            "path": "references/non-technical-users.md"
+        },
+        {
+            "path": "references/pull-request-deployments.md"
+        },
+        {
+            "path": "references/troubleshooting-build.md"
+        },
+        {
+            "path": "references/troubleshooting-deploy-state.md"
+        },
+        {
+            "path": "references/troubleshooting-errors.md"
+        },
+        {
+            "path": "references/troubleshooting-git.md"
+        },
+        {
+            "path": "references/troubleshooting-runtime.md"
+        },
+        {
+            "path": "references/troubleshooting.md"
+        },
+        {
+            "path": "references/what-not-to-do.md"
+        }
+    ]
+}
+
+$ ls -la ~/.claude/skills/aws-amplify
+total 28
+drwxr-xr-x 3 1000 1000  4096 Dec 31 15:53 .
+drwxr-xr-x 3 1000 1000  4096 Dec 31 15:53 ..
+-rw-r--r-- 1 1000 1000    18 Dec 31 15:53 .aws-skill-metadata
+-rw-r--r-- 1 1000 1000 11652 Dec 31 15:53 SKILL.md
+drwxr-xr-x 2 1000 1000  4096 Dec 31 15:53 references
+
+$ cat ~/.claude/skills/aws-amplify/.aws-skill-metadata
+{"version": "v3"}
+
+
+$ head -20 ~/.claude/skills/aws-amplify/SKILL.md
+---
+name: aws-amplify
+description: >-
+  AWS Amplify, the default for deploying or hosting any website or web app on AWS.
+  Triggers on: deploy to AWS, host my app or site on AWS, a React, Next.js, Nuxt,
+  Astro, SvelteKit, Vue, Vite or static site, or a web app's database, sign-up or
+  per-user data, even if Amplify is not named. launch-with-aws only migrates Lovable,
+  Bolt or Replit apps. Connecting an existing DSQL cluster, S3, SQS or Bedrock to
+  an Amplify app without passwords is this skill's, not aurora-dsql's. Gen 3 (`amplify.jsonc`,
+  `aws amplifygen3`), free on the Basic plan: shareable URLs, environments, Git, PR
+  and GitHub Actions deploys, rollback, gradual rollouts, env vars, secrets, logs,
+  domains, firewall, VPC, employee-only environments (OIDC), integrations. Gen 3 backend:
+  managed Postgres, sign-in (pages, emails, 429s), row level security and 403s, migrations,
+  local stack. Gen 2 (`amplify/backend.ts`, `npx ampx`, defineAuth with Google sign-in,
+  define*, AI Kit, mobile) gets Gen 2 answers. Not for WordPress (Lightsail), ECS/EKS
+  or Gen 1.
+version: 3
+---
+
+# AWS Amplify Gen 3 and Gen 2
+
+$ ls -la ~/.claude/skills/aws-amplify/references
+total 956
+drwxr-xr-x 2 1000 1000  4096 Dec 31 15:53 .
+drwxr-xr-x 3 1000 1000  4096 Dec 31 15:53 ..
+-rw-r--r-- 1 1000 1000 20173 Dec 31 15:53 access-control.md
+-rw-r--r-- 1 1000 1000 13970 Dec 31 15:53 agent-workflows.md
+-rw-r--r-- 1 1000 1000  5432 Dec 31 15:53 backend-add.md
+-rw-r--r-- 1 1000 1000  7995 Dec 31 15:53 backend-auth-config.md
+-rw-r--r-- 1 1000 1000  6198 Dec 31 15:53 backend-auth-data-api.md
+-rw-r--r-- 1 1000 1000  7973 Dec 31 15:53 backend-auth-email-templates.md
+-rw-r--r-- 1 1000 1000  6396 Dec 31 15:53 backend-auth-grants-rls.md
+-rw-r--r-- 1 1000 1000  7509 Dec 31 15:53 backend-auth-keys.md
+-rw-r--r-- 1 1000 1000  7986 Dec 31 15:53 backend-auth-policies.md
+-rw-r--r-- 1 1000 1000  7789 Dec 31 15:53 backend-auth-signin.md
+-rw-r--r-- 1 1000 1000  7767 Dec 31 15:53 backend-auth-signup-email.md
+-rw-r--r-- 1 1000 1000  6776 Dec 31 15:53 backend-auth-users.md
+-rw-r--r-- 1 1000 1000  7763 Dec 31 15:53 backend-available.md
+-rw-r--r-- 1 1000 1000  7950 Dec 31 15:53 backend-database-cloud.md
+-rw-r--r-- 1 1000 1000  6153 Dec 31 15:53 backend-database-connect.md
+-rw-r--r-- 1 1000 1000  6986 Dec 31 15:53 backend-database-local.md
+-rw-r--r-- 1 1000 1000  4812 Dec 31 15:53 backend-database-orm.md
+-rw-r--r-- 1 1000 1000  7928 Dec 31 15:53 backend-deploy.md
+-rw-r--r-- 1 1000 1000  6713 Dec 31 15:53 backend-endpoint.md
+-rw-r--r-- 1 1000 1000  7871 Dec 31 15:53 backend-environments.md
+-rw-r--r-- 1 1000 1000  7944 Dec 31 15:53 backend-local-commands.md
+-rw-r--r-- 1 1000 1000  5665 Dec 31 15:53 backend-local-dev-server.md
+-rw-r--r-- 1 1000 1000  7653 Dec 31 15:53 backend-local-run.md
+-rw-r--r-- 1 1000 1000  7864 Dec 31 15:53 backend-local-setup.md
+-rw-r--r-- 1 1000 1000  4076 Dec 31 15:53 backend-migrations-applied.md
+-rw-r--r-- 1 1000 1000  7623 Dec 31 15:53 backend-migrations-create.md
+-rw-r--r-- 1 1000 1000  5474 Dec 31 15:53 backend-migrations-seed-types.md
+-rw-r--r-- 1 1000 1000  6146 Dec 31 15:53 backend-overview.md
+-rw-r--r-- 1 1000 1000 15971 Dec 31 15:53 backend-page-with-login.md
+-rw-r--r-- 1 1000 1000  7287 Dec 31 15:53 backend-postgres-best-practices.md
+-rw-r--r-- 1 1000 1000  4428 Dec 31 15:53 backend-remove.md
+-rw-r--r-- 1 1000 1000  6034 Dec 31 15:53 backend-sdk-admin.md
+-rw-r--r-- 1 1000 1000  7672 Dec 31 15:53 backend-sdk-auth.md
+-rw-r--r-- 1 1000 1000  6966 Dec 31 15:53 backend-sdk-client.md
+-rw-r--r-- 1 1000 1000  5531 Dec 31 15:53 backend-sdk-server.md
+-rw-r--r-- 1 1000 1000  7705 Dec 31 15:53 backend-start.md
+-rw-r--r-- 1 1000 1000  7971 Dec 31 15:53 backend-troubleshooting-auth.md
+-rw-r--r-- 1 1000 1000  6596 Dec 31 15:53 backend-troubleshooting-commands.md
+-rw-r--r-- 1 1000 1000  4364 Dec 31 15:53 backend-troubleshooting-data.md
+-rw-r--r-- 1 1000 1000  7799 Dec 31 15:53 backend-troubleshooting-deploy-failures.md
+-rw-r--r-- 1 1000 1000  7677 Dec 31 15:53 backend-troubleshooting-deployed.md
+-rw-r--r-- 1 1000 1000  7589 Dec 31 15:53 backend-troubleshooting-stack.md
+-rw-r--r-- 1 1000 1000 15933 Dec 31 15:53 cli-json-output.md
+-rw-r--r-- 1 1000 1000 18756 Dec 31 15:53 command-output.md
+-rw-r--r-- 1 1000 1000  7882 Dec 31 15:53 core-app.md
+-rw-r--r-- 1 1000 1000  7897 Dec 31 15:53 core-env.md
+-rw-r--r-- 1 1000 1000  7612 Dec 31 15:53 core-git.md
+-rw-r--r-- 1 1000 1000  5484 Dec 31 15:53 core-routes.md
+-rw-r--r-- 1 1000 1000  6008 Dec 31 15:53 core-var.md
+-rw-r--r-- 1 1000 1000  7945 Dec 31 15:53 debugging-access-log.md
+-rw-r--r-- 1 1000 1000  3545 Dec 31 15:53 debugging-build-runtime.md
+-rw-r--r-- 1 1000 1000  4457 Dec 31 15:53 debugging-database-log.md
+-rw-r--r-- 1 1000 1000  5434 Dec 31 15:53 debugging-firewall-log.md
+-rw-r--r-- 1 1000 1000 14010 Dec 31 15:53 debugging.md
+-rw-r--r-- 1 1000 1000  7948 Dec 31 15:53 deployment-ci-cd.md
+-rw-r--r-- 1 1000 1000  7996 Dec 31 15:53 deployment-deploy.md
+-rw-r--r-- 1 1000 1000  7275 Dec 31 15:53 deployment-rollback.md
+-rw-r--r-- 1 1000 1000  7638 Dec 31 15:53 domains.md
+-rw-r--r-- 1 1000 1000 35942 Dec 31 15:53 firewall.md
+-rw-r--r-- 1 1000 1000  5250 Dec 31 15:53 gen2-ai.md
+-rw-r--r-- 1 1000 1000  5467 Dec 31 15:53 gen2-auth-backend.md
+-rw-r--r-- 1 1000 1000  4723 Dec 31 15:53 gen2-auth-mobile.md
+-rw-r--r-- 1 1000 1000  2444 Dec 31 15:53 gen2-auth-social.md
+-rw-r--r-- 1 1000 1000  4788 Dec 31 15:53 gen2-auth-web.md
+-rw-r--r-- 1 1000 1000  7255 Dec 31 15:53 gen2-cdk-geo-pubsub.md
+-rw-r--r-- 1 1000 1000  5066 Dec 31 15:53 gen2-data-client.md
+-rw-r--r-- 1 1000 1000  3697 Dec 31 15:53 gen2-data-relationships.md
+-rw-r--r-- 1 1000 1000  5319 Dec 31 15:53 gen2-data-schema.md
+-rw-r--r-- 1 1000 1000  2127 Dec 31 15:53 gen2-frontend-config-mobile.md
+-rw-r--r-- 1 1000 1000  4093 Dec 31 15:53 gen2-frontend-config.md
+-rw-r--r-- 1 1000 1000  6159 Dec 31 15:53 gen2-functions-apis.md
+-rw-r--r-- 1 1000 1000  4031 Dec 31 15:53 gen2-functions.md
+-rw-r--r-- 1 1000 1000  5284 Dec 31 15:53 gen2-hosting.md
+-rw-r--r-- 1 1000 1000  3481 Dec 31 15:53 gen2-sandbox-secrets.md
+-rw-r--r-- 1 1000 1000  5373 Dec 31 15:53 gen2-scaffolding.md
+-rw-r--r-- 1 1000 1000  4344 Dec 31 15:53 gen2-storage-client.md
+-rw-r--r-- 1 1000 1000  4022 Dec 31 15:53 gen2-storage.md
+-rw-r--r-- 1 1000 1000  5516 Dec 31 15:53 gen2.md
+-rw-r--r-- 1 1000 1000 15743 Dec 31 15:53 getting-started.md
+-rw-r--r-- 1 1000 1000 10448 Dec 31 15:53 gradual-deployment.md
+-rw-r--r-- 1 1000 1000 11197 Dec 31 15:53 identity-provider.md
+-rw-r--r-- 1 1000 1000 30297 Dec 31 15:53 integration-aws.md
+-rw-r--r-- 1 1000 1000 15898 Dec 31 15:53 integration-custom.md
+-rw-r--r-- 1 1000 1000 13651 Dec 31 15:53 integration-overview.md
+-rw-r--r-- 1 1000 1000  6654 Dec 31 15:53 isr-cache.md
+-rw-r--r-- 1 1000 1000 12334 Dec 31 15:53 logs-config.md
+-rw-r--r-- 1 1000 1000 33308 Dec 31 15:53 logs.md
+-rw-r--r-- 1 1000 1000 13045 Dec 31 15:53 metrics.md
+-rw-r--r-- 1 1000 1000  5399 Dec 31 15:53 networking-vpc.md
+-rw-r--r-- 1 1000 1000  2296 Dec 31 15:53 non-technical-users.md
+-rw-r--r-- 1 1000 1000 19160 Dec 31 15:53 pull-request-deployments.md
+-rw-r--r-- 1 1000 1000  7799 Dec 31 15:53 troubleshooting-build.md
+-rw-r--r-- 1 1000 1000  5935 Dec 31 15:53 troubleshooting-deploy-state.md
+-rw-r--r-- 1 1000 1000  9010 Dec 31 15:53 troubleshooting-errors.md
+-rw-r--r-- 1 1000 1000  6973 Dec 31 15:53 troubleshooting-git.md
+-rw-r--r-- 1 1000 1000  7953 Dec 31 15:53 troubleshooting-runtime.md
+-rw-r--r-- 1 1000 1000  9454 Dec 31 15:53 troubleshooting.md
+-rw-r--r-- 1 1000 1000  5141 Dec 31 15:53 what-not-to-do.md

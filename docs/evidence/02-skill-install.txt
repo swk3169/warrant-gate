@@ -1,0 +1,13 @@
+$ mkdir -p ~/.claude   # no AI coding agent config dir existed in this headless box
+$ aws agent-toolkit add-skill --skill-name aws-amplify
+  Installed aws-amplify (v3) to Claude Code — ~/.claude/skills.
+exit=0
+
+--- transcript of 2026-12-31 15:53-15:55 KST ---
+first attempt (before ~/.claude existed):
+$ aws agent-toolkit add-skill --skill-name aws-amplify
+aws: [ERROR]: An error occurred (ParamValidation): No supported AI coding agents found.   (exit=252)
+after mkdir -p ~/.claude:
+  Installed aws-amplify (v3) to Claude Code — ~/.claude/skills.   (exit=0)
+second run: aws-amplify is already installed (v3) at /workspace/.claude/skills/aws-amplify.
+then: removed and re-added with the command above to capture the original install output.

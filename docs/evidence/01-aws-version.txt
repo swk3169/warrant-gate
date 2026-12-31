@@ -1,0 +1,68 @@
+$ aws --version
+aws-cli/2.44.11 Python/3.14.11 Linux/6.12.123-guest-1.2 exe/x86_64.debian.13
+
+$ node --version
+v24.24.0
+$ npm --version
+11.21.3
+
+$ aws amplifygen3 help | head -60
+
+NAME
+amplifygen3 -
+
+DESCRIPTION
+Build, deploy, and manage web apps on Amplify.
+To get started, run aws amplifygen3 create in your app directory. It creates the app and its IAM roles, and writes an amplify.jsonc file with the app settings. Then run aws amplifygen3 deploy to deploy the app, by default the app gets deployed to the preview environment.
+
+SYNOPSIS
+amplifygen3
+
+OPTIONS
+None
+
+AVAILABLE COMMANDS
+
+access-control - Manage app access control and identity-provider config.
+
+app - Manage the cloud app itself (get, list, edit, delete).
+
+backend - Work with a cloud environment's backend (keys, seed).
+
+branch - Inspect and delete an environment's backend branches.
+
+cache - Purge or revalidate the app CDN cache.
+
+create - Create the cloud app and its amplify.jsonc (cloud, needs credentials).
+
+db - Query, inspect and connect to a cloud backend database.
+
+deploy - Deploy the app frontend and/or backend to the cloud.
+
+deployment - Inspect and control cloud deployments.
+
+domain - Manage custom domains for the app.
+
+env - Manage app environments.
+
+integration - Manage backend integrations (S3, DSQL, Bedrock, custom).
+
+local - Run and manage the app on a local dev stack, offline, no credentials (init, run, migrations).
+
+logs - Fetch cloud app and deployment logs.
+
+logs-config - Manage logs configuration.
+
+migration - List applied vs. pending cloud backend migrations.
+
+network - Manage private network connectivity for the backend.
+
+rollback - Roll back a cloud deployment to a previous version.
+
+telemetry - Turn anonymous usage data collection on or off.
+
+templates - Scaffold and validate auth email templates (local files, no credentials).
+
+var - Manage environment variables for the app.
+
+
