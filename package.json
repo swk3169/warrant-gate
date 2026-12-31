@@ -7,9 +7,11 @@
   "type": "module",
   "scripts": {
     "dev": "python3 -m http.server 4173 --directory frontend",
-    "test": "python3 tests/verify_logic.py && node tests/run_pglite.mjs",
+    "build": "node scripts/build_site.mjs",
+    "test": "python3 tests/verify_logic.py && node tests/run_pglite.mjs && node tests/test_migration.mjs",
     "test:logic": "python3 tests/verify_logic.py",
-    "test:sql": "node tests/run_pglite.mjs"
+    "test:sql": "node tests/run_pglite.mjs",
+    "test:migration": "node tests/test_migration.mjs"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.4"

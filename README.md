@@ -8,8 +8,11 @@ message — checks every request before it happens, and every decision, **allowe
 written to a SHA-256 hash-chained ledger that anyone can verify.
 
 - Category: **`#workplace-efficiency`** — AWS Amplify Your Ideas Competition
-- Status: **local MVP** (this repo). Amplify deployment, live URL and demo video are pending the
-  AWS build session — see [Deploy](#deploy-amplify-gen-3) and [Proof](#proof-of-the-amplify-skill).
+- Live app: **https://warrant-gate.amplify.app** — AWS Amplify Gen 3 (Basic plan, $0/month), no sign-in needed
+- Backend: https://warrant-gate.backend.amplify.app (managed PostgreSQL 17 + RLS + Data API)
+- Status: **deployed and verified live** — the gate, revocation, chain verification and tamper
+detection all run as PostgreSQL RPCs in the deployed Amplify Gen 3 backend. The demo video and the
+Builder Center post are still to come — see [Proof](#proof-of-the-amplify-skill).
 
 ---
 
@@ -60,10 +63,18 @@ WARRANT_REVOKED → WARRANT_EXPIRED → TOOL_NOT_GRANTED → INVALID_AMOUNT
 
 ## Try it in 30 seconds (no account, no install)
 
+**Live (nothing to install):** open **https://warrant-gate.amplify.app** — the page runs against the
+deployed Amplify Gen 3 backend and shows a green `LIVE · AWS Amplify Gen 3 Postgres` badge.
+
+**Local simulator (offline):**
+
 ```bash
 python3 -m http.server 4173 --directory frontend
 # open http://localhost:4173
 ```
+
+All sample data is **synthetic** (`sample/synthetic`): the workspace, agents, customers and
+companies are invented and no real person or company is represented.
 
 The page is plain HTML + ES modules with zero dependencies. It runs a **LocalBackend** in the
 browser whose gate is a line-for-line mirror of `sql/schema.sql` (`frontend/gate-engine.js`), so the
@@ -142,6 +153,8 @@ Three independent layers, all runnable offline.
 | Layer | Command | What it proves |
 |---|---|---|
 | SQL gate on a real PostgreSQL engine (PGlite 0.6.4 / PostgreSQL 19.0 WASM) | `npm install && npm run test:sql` | T0–T13: ALLOW → DENY (cap, tool, amount, daily) → revoke → DENY revoked → expired → verify → tamper detect → anon write denied → reset → RLS isolation |
+| The deployed migration file itself (PGlite) | `npm run test:migration` | applies `migrations/<timestamp>_*.sql` exactly as `deploy` does: seed chain intact → `simulate_tamper_demo` → `verify_chain` breaks at R-000001 → `reset_demo_workspace` → 4 gate scenarios → revoke → anon direct INSERT denied |
+| Live Data API E2E against the deployed Amplify Gen 3 backend (as `anon`) | `AMPLIFY_BACKEND_URL=... AMPLIFY_BACKEND_PUBLISHABLE_KEY=... python3 tests/live_api_e2e.py` | 13/13 checks on preview and production: the same loop plus `42501` on a direct ledger INSERT |
 | Pure-Python reference verifier | `python3 tests/verify_logic.py` | The same rules and hash chain in ~150 readable lines, no dependencies |
 | Headless browser UI test | `npm i -D playwright && npx playwright install chromium && node tests/ui_test.mjs` | 29 checks: scenarios, verdicts, revoke, verify, tamper alert, reset, new/edit warrant, CSV, mobile 390px, no page errors |
 
@@ -152,6 +165,7 @@ logic 12/12, UI 29/29). Screenshots the UI test takes are in [`docs/screenshots/
 
 | File | Purpose |
 |---|---|
+| `migrations/20261231073051_warrant_gate_schema_seed_and_demo_tamper.sql` | The deployed migration: `sql/schema.sql` + `sql/seed.sql` + `simulate_tamper_demo()` (what `aws amplifygen3 deploy` applies) |
 | `sql/schema.sql` | Tables, `ledger_hash`, `evaluate_action`, `revoke_warrant`, `verify_chain`, `reset_demo_workspace`, RLS policies, grants |
 | `sql/seed.sql` | Demo workspace, 3 warrants, 3 opening receipts |
 | `sql/test_gate.sql` | The T0–T13 test suite (pure SQL, one transaction, ends in `ROLLBACK`) |
@@ -164,51 +178,113 @@ Run the SQL suite with psql too (any PostgreSQL 14+):
 psql "$DATABASE_URL" -f sql/local_harness.sql -f sql/schema.sql -f sql/seed.sql -f sql/test_gate.sql
 ```
 
+## Ledger guarantees (what it is — and what it is not)
+
+- **Tamper-evident, not immutable.** Every receipt's hash covers the previous hash and the full
+decision, and `verify_chain()` recomputes the whole chain from `GENESIS`. If a row is edited directly
+in the table (by a DBA, a compromised admin or the demo's *Simulate tampering* button), the next
+verification fails at that receipt. That is evidence of tampering — it does not make the row
+physically impossible to change, and it cannot undo the edit; `reset_demo_workspace()` rebuilds the
+public sample workspace.
+- **No client write access to the ledger.** `anon` and `authenticated` have `SELECT` only on
+`ledger_entries`; every receipt is written by the `SECURITY DEFINER` gate in the same transaction
+as the decision. (The one demo-only exception is `simulate_tamper_demo()`, which edits a single row
+exclusively inside the public `is_demo` workspace so a visitor can watch the chain catch it.)
+- **The public sample workspace is shared.** Anyone can ask the gate, revoke one of the three sample
+warrants, tamper with the sample ledger or reset it. That is the point of a no-login demo; private
+workspaces (owned by an `auth.uid()`) are governed by the same RLS policies with owner-only access.
+
 ## Deploy (Amplify Gen 3)
 
-> Not done yet in this repo snapshot. Steps for the AWS build session:
+Deployed with the AWS CLI `aws amplifygen3` (Gen 3) and the **`aws-amplify` skill from the AWS Agent
+Toolkit** (v3). The app is live in `ap-southeast-2` on the AWS Free plan / Amplify **Basic ($0/month)**:
+
+| Environment | Site URL | Backend URL |
+|---|---|---|
+| production | https://warrant-gate.amplify.app | https://warrant-gate.backend.amplify.app |
+| preview | https://preview-6h7c--warrant-gate.amplify.app | https://source-upload-bd27e3--warrant-gate.backend.amplify.app |
+
+What is in the repo for the deployment:
+
+- `amplify.jsonc` — Gen 3 app config (`name`, `deploy`, `backend.auth`). Build: `node scripts/build_site.mjs`;
+  output: `dist/`.
+- `migrations/20261231073051_warrant_gate_schema_seed_and_demo_tamper.sql` — the single migration
+  `deploy` applies: tables, `ledger_hash`, `evaluate_action`, `revoke_warrant`, `verify_chain`,
+  `reset_demo_workspace`, `simulate_tamper_demo`, RLS policies, grants and the demo seed
+  (deploy never runs `seed.sql`, so reference data lives in the migration).
+- `scripts/build_site.mjs` — copies `frontend/` to `dist/` and writes `dist/config.js` from the
+  deployment's `AMPLIFY_BACKEND_URL` and `AMPLIFY_BACKEND_PUBLISHABLE_KEY` (both public values
+  injected by the build service). No secret is stored or committed.
+- `frontend/api.js` — `AmplifyBackend`: plain `fetch` against the Data API (`/rest/rpc/<fn>` with
+  `apikey` = publishable key → role `anon`); when `config.js` is absent (local dev) the same UI uses
+  `LocalBackend` (the in-browser mirror of the SQL).
+
+Reproduce:
 
 ```bash
-# 1. AWS CLI v2 ≥ 2.43 with the Amplify Gen 3 commands and the aws-amplify skill
+# AWS CLI v2 ≥ 2.43 with the Gen 3 commands, and the aws-amplify skill
 aws --version
 aws agent-toolkit add-skill --skill-name aws-amplify
-aws agent-toolkit list-installed-skills
 
-# 2. Create the full-stack backend (amplify.jsonc, migrations/, client SDK)
-aws amplifygen3 local init --type fullstack
+# 1. Create the app + config
+aws amplifygen3 local init --type fullstack --app warrant-gate --skip-install
+aws amplifygen3 create --name warrant-gate --yes
 
-# 3. Put sql/schema.sql + sql/seed.sql in migrations/<timestamp>_warrant_gate.sql
-#    (strip `sql/local_harness.sql` — Amplify provides roles and auth.uid() already)
-aws amplifygen3 deploy                    # preview
-aws amplifygen3 db lint --env preview --level info --fail-on error --psql "$(command -v psql)"
+# 2. Deploy (migrations applied, site built, backend wired)
+aws amplifygen3 deploy                       # preview
+aws amplifygen3 deploy -e production         # https://warrant-gate.amplify.app
 
-# 4. Switch frontend/api.js → AmplifyBackend (VITE_WARRANT_DATA_API_URL + publishable key)
-#    from .env.example, then
-aws amplifygen3 deploy --env production   # → https://warrant-gate.amplify.app
+# 3. Verify
+curl -sI https://warrant-gate.amplify.app/ | head -1
+AMPLIFY_BACKEND_URL=https://warrant-gate.backend.amplify.app \
+AMPLIFY_BACKEND_PUBLISHABLE_KEY=... python3 tests/live_api_e2e.py
 ```
 
-`amplify.yml` publishes `frontend/` as static assets (no build step).
+`amplify.yml` is kept from the earlier Amplify Hosting (Gen 1/2) research and is not used by Gen 3;
+the Gen 3 deploy reads `amplify.jsonc`.
+
+### Live verification (2026-12-31)
+
+- Production + preview live in a real browser with no sign-in: `ALLOW · OK`, `DENY · OVER_PER_ACTION_CAP`,
+  `DENY · WARRANT_REVOKED`, `DENY · TOOL_NOT_GRANTED`; revoke → next call `DENY · WARRANT_REVOKED`;
+  `Verify chain` → `CHAIN INTACT · 9 receipts`; `Simulate tampering` → `TAMPER DETECTED · first broken
+  receipt R-000001 · ENTRY_HASH_MISMATCH`; `Reset` → `CHAIN INTACT · 3 receipts`.
+- As `anon` through the public Data API: the same loop passes (13/13 checks) and a direct
+  `POST /rest/ledger_entries` is refused `HTTP 401 · 42501 permission denied`.
+- Evidence: `docs/evidence/07-amplify-deploy.txt` (create + deploy + URLs), `08-live-gate-console.png`,
+  `09-live-ledger-tampered.png`, `10-live-api-verification.txt`, `11-db-lint-and-migrations.txt`,
+  `12-live-ledger-verified.png`, `13-aws-cost-free-plan.txt`, and preview copies `14`–`16`.
+- Not verified from this sandbox: `aws amplifygen3 db lint` / `db query` (they open psql to
+  `*.db.amplify.app:5432`, which this environment blocks; see `11-db-lint-and-migrations.txt`).
+  RLS/grants were checked through the Data API and by `tests/test_migration.mjs` on PGlite instead.
 
 ## Proof of the Amplify skill
 
-> **Placeholder — to be captured during the AWS build session (not yet run).**
-> The competition requires proof that the AWS Agent Toolkit's Amplify skill was installed and used.
-> Files below will be filled with real command output; nothing here is claimed as done yet.
+The competition asks for proof that the AWS Agent Toolkit's Amplify skill was installed and used.
+Everything below is real output from this build (2026-12-31 KST), captured in `docs/evidence/`:
 
-- [ ] `docs/evidence/01-aws-version.txt` — `aws --version` (≥ 2.43.0) + `aws amplifygen3 help`
-- [ ] `docs/evidence/02-skill-install.txt` — `aws agent-toolkit add-skill --skill-name aws-amplify`
-- [ ] `docs/evidence/03-skill-installed.txt` — `aws agent-toolkit list-installed-skills` (row: `aws-amplify`)
-- [ ] `docs/evidence/04-skill-loaded-in-build.png` — the build session reading `aws-amplify/SKILL.md`
-- [ ] `docs/evidence/05-build-journal.md` — timestamped log: install → scaffold → migration → first deploy → gate RPC → failures/fixes
-- [x] **What this local MVP was built with:** the plain Agent SDK coding session (no AWS account yet); the SQL, frontend and tests here are the app scaffold that the Amplify skill workflow will deploy.
+- [x] `docs/evidence/01-aws-version.txt` — `aws --version` (2.44.11) + `aws amplifygen3 help`
+- [x] `docs/evidence/02-skill-install.txt` — `aws agent-toolkit add-skill --skill-name aws-amplify` (v3)
+- [x] `docs/evidence/03-skill-installed.txt` — `aws agent-toolkit list-installed-skills` (row: `aws-amplify`)
+- [x] `docs/evidence/04-aws-*` — AWS account / Free plan / Budget & credits console screenshots
+- [x] `docs/evidence/05-aws-sts-identity.txt`, `06-amplify-gen3-quotas.txt` — IAM identity and Gen 3 quotas
+- [x] `docs/evidence/05-build-journal.md` — timestamped build journal (scaffold → migration → deploy → fixes)
+- [x] `docs/evidence/07-amplify-deploy.txt` — `aws amplifygen3 create` + `deploy` (preview, production) output
+- [x] `docs/evidence/08-live-gate-console.png`, `09-live-ledger-tampered.png`, `12-live-ledger-verified.png` — live URL screenshots
+- [x] `docs/evidence/10-live-api-verification.txt` — live Data API E2E as `anon` (13/13 checks, preview + production)
+- [x] `docs/evidence/11-db-lint-and-migrations.txt` — `migration list` + db lint attempt (blocked port noted)
+- [x] `docs/evidence/13-aws-cost-free-plan.txt` — `aws ce get-cost-and-usage` $0 and app status
+- [x] **What this was built with:** the AWS Agent Toolkit's `aws-amplify` skill (Gen 3 references read before
+  scaffolding) inside an AI coding agent session; the build session loaded the skill's `SKILL.md` and followed
+  its Gen 3 workflow (`amplify.jsonc`, `migrations/`, `aws amplifygen3 deploy`, Data API RPCs, RLS/grants).
 
 ## Cost
 
 | Item | Cost |
 |---|---|
-| Amplify Basic plan (target: free tier) | $0/month — 5 vCPU-hours compute, 1M CDN requests, 100 GB transfer, **100 BCU-hours per backend/month**, 2 GB DB storage; Basic has no overage billing (limits pause instead) |
+| Amplify Basic plan (free tier) | $0/month — 5 vCPU-hours compute, 1M CDN requests, 100 GB transfer, **100 BCU-hours per backend/month**, 2 GB DB storage; Basic has no overage billing (limits pause instead) |
 | External paid services | **none** — no Bedrock, S3, or Polly is connected |
-| This repo (local demo + tests) | $0 — static files + WASM PostgreSQL |
+| Measured after deploy (2026-12-31) | AWS Cost Explorer unblended cost **$0.00**; Free plan credits $100.00, due $0.00; backend usage 0.0 BCU-hours |
 
 Operational note: on the Basic plan a backend pauses after 7 days without use and monthly BCU
 limits reset at the start of the UTC month; the production plan keeps a 2-day visit cadence during
@@ -219,7 +295,9 @@ judging (2027-01-16 → 2027-02-13 KST).
 - Multi-user workspaces, invitations, or roles beyond owner/anon
 - Email notifications or Slack alerts
 - Any LLM call — Warrant is the gate, not another agent
-- Any personally identifying sample data (all names, customers, and companies are fictional)
+- Any personally identifying sample data (all names, customers, and companies are synthetic — `sample/synthetic`)
+- A sign-in UI in this build: the public sample workspace needs no account, and issuing/editing a warrant
+  is an owner action (`authenticated` only under RLS) — visitors can ask the gate, revoke and read
 
 ## AI disclosure
 

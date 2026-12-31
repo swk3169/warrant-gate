@@ -1,0 +1,20 @@
+// Node smoke test of the api.js seam: LocalBackend still runs the full loop.
+import { LocalBackend, createBackend } from '../frontend/api.js';
+const b = new LocalBackend();
+await b.init();
+const ws = b.getWorkspace();
+console.log('mode', b.mode, 'workspace', ws.name, 'warrants', b.listWarrants().length, 'ledger', b.listLedger().length);
+const support = b.listWarrants().find(w => w.agentName === 'Support Bot');
+let r = await b.evaluateAction({ warrantId: support.id, tool: 'issue_refund', amountCents: 4000, counterparty: 'x' });
+console.log('allow?', r.decision, r.reasonCode, r.receiptNo);
+r = await b.evaluateAction({ warrantId: support.id, tool: 'issue_refund', amountCents: 25000, counterparty: 'x' });
+console.log('cap?', r.decision, r.reasonCode, r.receiptNo);
+r = await b.verifyChain();
+console.log('verify', r.ok, r.checked);
+const rc = await b.tamperLedger();
+r = await b.verifyChain();
+console.log('tamper', rc, '->', r.ok, r.firstBadReceipt, r.detail);
+await b.resetDemoWorkspace();
+r = await b.verifyChain();
+console.log('after reset', r.ok, r.checked, 'spentToday', b.spentToday(support.id));
+console.log('createBackend (no window):', createBackend().mode);

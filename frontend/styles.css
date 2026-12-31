@@ -149,6 +149,7 @@ code, .mono { font-family: var(--mono); font-size: 0.9em; }
 }
 .ws-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 22%, transparent); }
 .mode-badge { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 35%, var(--border)); background: var(--accent-soft); }
+.mode-badge.live { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 45%, var(--border)); background: var(--ok-soft); }
 
 /* ---------- Page / views ---------- */
 .page { flex: 1; width: 100%; max-width: 1180px; margin: 0 auto; padding: 34px 24px 56px; }

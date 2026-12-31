@@ -1,0 +1,42 @@
+# Live Amplify Gen 3 Data API E2E as anon — 2026-12-31T07:36:13Z
+# AMPLIFY_BACKEND_URL=https://source-upload-bd27e3--warrant-gate.backend.amplify.app (publishable key not printed)
+Amplify Gen 3 live Data API E2E — https://source-upload-bd27e3--warrant-gate.backend.amplify.app
+
+PASS  GET /rest/workspaces (anon, RLS demo row)  200 [{'id': '11111111-1111-4111-8111-111111111111', 'name': 'Harbor Street Studio (sample)', 'is_demo': True}]
+PASS  ALLOW · OK  R-000004 hash 7b79348379c2… remaining 42000
+PASS  DENY · OVER_PER_ACTION_CAP  R-000005
+PASS  DENY · WARRANT_REVOKED  R-000006
+PASS  DENY · TOOL_NOT_GRANTED  R-000007
+PASS  revoke_warrant (Billing Bot)  control receipt R-000008
+PASS  next call after revoke → DENY · WARRANT_REVOKED  R-000009
+PASS  verify_chain → intact  checked 9, head 31ebc48d025f…
+PASS  simulate_tamper_demo edits R-000001  4000 → 4100 cents
+PASS  verify_chain → TAMPER DETECTED  first_bad_receipt R-000001 · ENTRY_HASH_MISMATCH: entry content was modified after it was written
+PASS  reset_demo_workspace  checked 3
+PASS  verify_chain → intact after reset  checked 3
+PASS  anon direct INSERT into ledger_entries is denied  HTTP 401 42501
+
+ALL LIVE API CHECKS PASSED
+exit=0
+
+======================================================================
+# PRODUCTION — live Amplify Gen 3 Data API E2E as anon — 2026-12-31T07:40:25Z
+# AMPLIFY_BACKEND_URL=https://warrant-gate.backend.amplify.app (publishable key not printed)
+Amplify Gen 3 live Data API E2E — https://warrant-gate.backend.amplify.app
+
+PASS  GET /rest/workspaces (anon, RLS demo row)  200 [{'id': '11111111-1111-4111-8111-111111111111', 'name': 'Harbor Street Studio (sample)', 'is_demo': True}]
+PASS  ALLOW · OK  R-000004 hash 56988b32225d… remaining 42000
+PASS  DENY · OVER_PER_ACTION_CAP  R-000005
+PASS  DENY · WARRANT_REVOKED  R-000006
+PASS  DENY · TOOL_NOT_GRANTED  R-000007
+PASS  revoke_warrant (Billing Bot)  control receipt R-000008
+PASS  next call after revoke → DENY · WARRANT_REVOKED  R-000009
+PASS  verify_chain → intact  checked 9, head 68f346a5eb1b…
+PASS  simulate_tamper_demo edits R-000001  4000 → 4100 cents
+PASS  verify_chain → TAMPER DETECTED  first_bad_receipt R-000001 · ENTRY_HASH_MISMATCH: entry content was modified after it was written
+PASS  reset_demo_workspace  checked 3
+PASS  verify_chain → intact after reset  checked 3
+PASS  anon direct INSERT into ledger_entries is denied  HTTP 401 42501
+
+ALL LIVE API CHECKS PASSED
+exit=0

@@ -31,9 +31,9 @@
       </nav>
 
       <div class="topbar-meta">
-        <span class="ws-badge" title="You are viewing the public sample workspace — no sign-in required">
+        <span class="ws-badge" title="You are viewing the public sample workspace — synthetic demo data (sample/synthetic), no sign-in required">
           <span class="ws-dot" aria-hidden="true"></span>
-          <span class="ws-name">Sample workspace</span>
+          <span class="ws-name">Sample workspace · synthetic</span>
         </span>
         <span class="mode-badge" id="mode-badge" title="This build runs the gate in your browser; the SQL is the same">Local simulator</span>
         <button class="btn ghost sm" id="theme-toggle" type="button" aria-label="Switch colour theme">Light</button>
@@ -51,7 +51,7 @@
         <p class="lede">
           Give an AI agent written authority — which tools, how much per action, how much per day, until when.
           A PostgreSQL function checks every request before it happens, and records every decision, allowed or denied,
-          in a SHA-256 hash chain. No sign-in needed: try it below.
+          in a SHA-256 hash chain — tamper-evident, not immutable. No sign-in needed: try it below.
         </p>
       </div>
 
@@ -195,6 +195,12 @@
 
       <div class="notice" id="warrants-notice" role="status" hidden></div>
 
+      <div class="notice" id="owner-only-note" hidden>
+        <strong>Live deployment:</strong> issuing or editing a warrant is an owner action. Visitors use the
+        publishable key (role <code>anon</code>), which can ask the gate, revoke and read — it has no
+        INSERT/UPDATE grant on <code>warrants</code> or <code>ledger_entries</code>.
+      </div>
+
       <div id="warrant-list" class="warrant-grid"></div>
 
       <section class="card form-card" aria-labelledby="warrant-form-title">
@@ -255,7 +261,7 @@
       <div class="view-head">
         <div>
           <h1 id="ledger-h1">Ledger</h1>
-          <p class="lede-sm">Append-only. Each entry’s hash covers the previous hash and the full decision — so a modified row cannot hide.</p>
+          <p class="lede-sm">Append-only by grant. Tamper-evident, not immutable: each entry’s hash covers the previous hash and the full decision — edit one row and <em>Verify chain</em> stops at that receipt.</p>
         </div>
         <div class="view-actions">
           <button class="btn ghost" type="button" data-action="reset">Reset sample workspace</button>
@@ -326,13 +332,14 @@
 
   <footer class="footer">
     <div class="footer-inner">
-      <span>Warrant · sample data is fictional · runs in your browser with no account</span>
+      <span>Warrant · sample data is synthetic (sample/synthetic) · runs in your browser with no account</span>
       <span class="mono">MIT License</span>
     </div>
   </footer>
 
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
+  <script src="config.js" onerror="void 0"></script>
   <script type="module" src="app.js"></script>
 </body>
 </html>

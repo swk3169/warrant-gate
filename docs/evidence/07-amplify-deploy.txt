@@ -1,0 +1,160 @@
+# aws amplifygen3 create --name warrant-gate  (2026-12-31 16:32 KST)
+$ aws amplifygen3 create --name warrant-gate --yes
+No supported framework detected. Using standard npm build commands.
+Waiting for IAM role to become available...
+
+✓ App 'warrant-gate' created successfully.
+
+Configuration file unchanged:
+    amplify.jsonc
+
+Website URL will be created after the first deployment.
+
+Environments created:
+  - preview  (default)
+  - production
+
+Next:
+  Deploy to preview:
+    aws amplifygen3 deploy
+  Deploy to production:
+    aws amplifygen3 deploy -e production
+  Change app settings (build commands, WAF):
+    aws amplifygen3 app edit
+
+Using an AI coding agent? Install the Amplify Gen 3 skill so the agent knows the Gen 3 commands and config:
+    aws agent-toolkit add-skill --skill-name aws-amplify
+exit=0
+
+=== deploy (preview) --no-wait  2026-12-31T07:33:02Z ===
+Deploying to App "warrant-gate"
+→ Uploading files
+✓ Files uploaded in 2.2s
+
+DeploymentID bnrncne1et created in Environment preview!
+  Visit:    URL Pending
+  Monitor:  https://ap-southeast-2.console.aws.amazon.com/amplifygen3/apps/warrant-gate/deployments/preview/bnrncne1et
+The deployment URL will be shown once the deployment completes.
+
+Next:
+  Wait for the result:
+    aws amplifygen3 deployment get --id bnrncne1et --app warrant-gate --env preview --watch
+exit=0
+
+=== deployment get bnrncne1et (after success) 2026-12-31T07:34:51Z ===
+{
+ "EnvironmentName": "preview",
+ "Status": "SUCCEEDED",
+ "EnvironmentVariables": [
+  {
+   "Key": "AMPLIFY_BACKEND_BRANCH_ARN",
+   "Value": "arn:aws:amplifygen3:ap-southeast-2:417738521104:app/warrant-gate/environment/preview/branch/source-upload"
+  },
+  {
+   "Key": "AMPLIFY_BACKEND_PUBLISHABLE_KEY",
+   "Value": "eyJ0eXAiOiJK\u2026(publishable key redacted)"
+  },
+  {
+   "Key": "AMPLIFY_BACKEND_URL",
+   "Value": "https://source-upload-bd27e3--warrant-gate.backend.amplify.app"
+  },
+  {
+   "Key": "AMPLIFY_BACKEND_PUBLIC_URL",
+   "Value": "https://source-upload-bd27e3--warrant-gate.backend.amplify.app"
+  },
+  {
+   "Key": "AMPLIFY_DATABASE_HOST",
+   "Value": "source-upload-bd27e3--warrant-gate.db.amplify.app"
+  },
+  {
+   "Key": "AMPLIFY_DATABASE_PORT",
+   "Value": "5432"
+  },
+  {
+   "Key": "AMPLIFY_DATABASE_NAME",
+   "Value": "amplify"
+  }
+ ],
+ "CreatedAt": "2026-12-31T16:33:06.718000+09:00"
+}
+--- env get preview ---
+Environment: preview
+App:         warrant-gate
+URL:         https://preview-6h7c--warrant-gate.amplify.app
+
+Active deployment:
+  ID:        bnrncne1et
+  Status:    SUCCEEDED
+
+Settings:
+  Rollout:           Instant
+  Auto-promote:      Enabled
+  Permissions:       Scoped
+  Git branches:      None
+  Deploy on push:    Disabled
+  Deploy on PR:      Disabled
+  Deploy on fork PR: Disabled
+  Database logs:     Enabled
+
+Applied backend config (branch 'source-upload'):
+  Database settings: (not reported)
+  Auth:              {
+                       "appName": "warrant-gate",
+                       "emailAndPassword": {
+                         "enabled": true
+                       }
+                     }
+--- backend info (redacted) ---
+AppName warrant-gate Env preview
+BackendUrl https://source-upload-bd27e3--warrant-gate.backend.amplify.app Source DEPLOYMENT
+PublishableKey len 1174 eyJ0eXAiOi…
+KeyId k-140a0f6035a2b5b4cb6262c916b1fd12
+
+=== deploy -e production --no-wait  2026-12-31T07:38:31Z ===
+$ aws amplifygen3 deploy -e production --no-wait
+Deploying to App "warrant-gate"
+→ Uploading files
+✓ Files uploaded in 1.8s
+
+DeploymentID zdek9z2oc2 created in Environment production!
+  Visit:    URL Pending
+  Monitor:  https://ap-southeast-2.console.aws.amazon.com/amplifygen3/apps/warrant-gate/deployments/production/zdek9z2oc2
+The deployment URL will be shown once the deployment completes.
+
+Next:
+  Wait for the result:
+    aws amplifygen3 deployment get --id zdek9z2oc2 --app warrant-gate --env production --watch
+exit=0
+
+=== deployment get zdek9z2oc2 (production, after success) 2026-12-31T07:39Z ===
+Deployment id:   zdek9z2oc2
+Status:          SUCCEEDED
+Branch:          production
+Deployment URL:  https://zdek9z2oc2--warrant-gate.amplify.app
+Environment URL: https://warrant-gate.amplify.app
+Migrations:      SUCCEEDED — applied 20261231073051_warrant_gate_schema_seed_and_demo_tamper
+Backend config:  Auth {"appName":"warrant-gate","emailAndPassword":{"enabled":true}}
+Env vars:        AMPLIFY_BACKEND_URL = https://warrant-gate.backend.amplify.app
+                 AMPLIFY_APP_URL     = https://warrant-gate.amplify.app
+                 AMPLIFY_BACKEND_BRANCH_ARN = arn:aws:amplifygen3:ap-southeast-2:417738521104:app/warrant-gate/environment/production/branch/production
+                 (AMPLIFY_BACKEND_PUBLISHABLE_KEY omitted — public value, injected into dist/config.js at build)
+
+=== $ aws amplifygen3 deployment list --app warrant-gate --env production ===
+DEPLOYMENT ID        ENVIRONMENT  STATUS     CREATED AT            URL
+zdek9z2oc2 (ACTIVE)  production   SUCCEEDED  2026-12-31 16:38 KST  https://zdek9z2oc2--warrant-gate.amplify.app
+
+=== live URL checks 2026-12-31T07:42Z ===
+GET https://warrant-gate.amplify.app/            -> 200 text/html 16051 bytes, <title>Warrant — a prompt is a suggestion. A warrant is a gate.</title>
+GET https://warrant-gate.amplify.app/config.js   -> backendUrl https://warrant-gate.backend.amplify.app, publishableKey 1174 chars (injected at build)
+GET https://warrant-gate.amplify.app/{api,app,gate-engine,sha256}.js, styles.css, favicon.svg -> 200
+GET https://warrant-gate.backend.amplify.app/health -> 200
+GET https://preview-6h7c--warrant-gate.amplify.app/ -> 200 (preview env also live)
+
+=== redeploy after wording fix (tamper-evident / synthetic) 2026-12-31T07:44:25Z ===
+$ aws amplifygen3 deploy --no-wait
+✓ Files uploaded in 2.9s
+DeploymentID b04botaveg created in Environment preview!
+  Visit:    https://preview-6h7c--warrant-gate.amplify.app
+$ aws amplifygen3 deploy -e production --no-wait   # wording fix 2026-12-31T07:45:14Z
+DeploymentID z8qdzhkqjt created in Environment production!
+  Visit:    https://warrant-gate.amplify.app

@@ -1,7 +1,7 @@
 // app.js — Warrant demo UI (vanilla ES modules, no build step).
 // Talks only to the backend seam in api.js.
 
-import { LocalBackend } from './api.js';
+import { LocalBackend, createBackend } from './api.js';
 import { TOOL_CATALOG, REASON_CODES, DECISION_ORDER } from './gate-engine.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -28,7 +28,11 @@ const fmtKst = (iso) => {
 
 const shortHash = (h) => (h ? `${h.slice(0, 12)}…` : '—');
 
-const backend = new LocalBackend();
+// createBackend() returns AmplifyBackend when the deployment injected
+// dist/config.js (live AWS Amplify Gen 3 backend) and the in-browser
+// LocalBackend simulator otherwise.
+let backend = createBackend();
+
 const state = {
   route: 'gate',
   ledgerFilter: 'all',
@@ -224,7 +228,14 @@ async function askGate() {
   }
 
   const input = { warrantId, tool, amountCents, counterparty };
-  const result = await backend.evaluateAction(input);
+  let result;
+  try {
+    result = await backend.evaluateAction(input);
+  } catch (err) {
+    errBox.textContent = `The gate could not be reached: ${err.message}`;
+    errBox.hidden = false;
+    return;
+  }
   renderVerdict(result, input);
   if (state.verify) state.verify.result = await backend.verifyChain();
   renderRecent();
@@ -310,7 +321,7 @@ function renderWarrants() {
       </dl>
       <div class="warrant-actions">
         ${revokeBtn}
-        <button class="btn ghost sm" type="button" data-action="edit" data-id="${w.id}">Edit warrant</button>
+        ${backend.canManageWarrants ? `<button class="btn ghost sm" type="button" data-action="edit" data-id="${w.id}">Edit warrant</button>` : ''}
         <button class="btn ghost sm" type="button" data-action="ask" data-id="${w.id}">Ask the gate →</button>
       </div>
     </article>`;
@@ -425,7 +436,13 @@ async function submitWarrantForm() {
 
 async function revokeWarrant(warrantId) {
   const w = backend.listWarrants().find((x) => x.id === warrantId);
-  const res = await backend.revokeWarrant(warrantId);
+  let res;
+  try {
+    res = await backend.revokeWarrant(warrantId);
+  } catch (err) {
+    showToast(`Revoke failed: ${err.message}`);
+    return;
+  }
   if (res.revoked) {
     showToast(`Warrant revoked — ${res.receiptNo}. The next request will be DENIED (WARRANT_REVOKED).`);
     showWarrantNotice(`${w?.agentName || 'Warrant'} is revoked. Recorded as ${res.receiptNo} — the very next call is refused with WARRANT_REVOKED.`, 'bad');
@@ -501,13 +518,25 @@ function renderVerifyBanner() {
 }
 
 async function runVerify() {
-  const result = await backend.verifyChain();
+  let result;
+  try {
+    result = await backend.verifyChain();
+  } catch (err) {
+    showToast(`Verify failed: ${err.message}`);
+    return;
+  }
   state.verify = { ...(state.verify || {}), result };
-  renderLedger();
+  renderAll();
 }
 
 async function simulateTampering() {
-  const receipt = await backend.tamperLedger();
+  let receipt;
+  try {
+    receipt = await backend.tamperLedger();
+  } catch (err) {
+    showToast(`Tamper simulation failed: ${err.message}`);
+    return;
+  }
   if (!receipt) return;
   state.verify = { tampered: true, receipt, result: null };
   showToast(`Simulated tampering: someone edited ${receipt} directly in the table. Verifying the chain now…`);
@@ -539,7 +568,12 @@ function exportCsv() {
 /* ------------------------------------------------------------------ reset / all */
 
 async function resetDemo() {
-  await backend.resetDemoWorkspace();
+  try {
+    await backend.resetDemoWorkspace();
+  } catch (err) {
+    showToast(`Reset failed: ${err.message}`);
+    return;
+  }
   state.verify = null;
   state.editingWarrantId = null;
   $('#verdict').hidden = true;
@@ -566,12 +600,40 @@ function renderAll() {
 
 /* ------------------------------------------------------------------ init */
 
-function init() {
+function updateModeBadge() {
+  const badge = $('#mode-badge');
+  if (badge) {
+    if (backend.mode === 'amplify') {
+      badge.textContent = 'LIVE · AWS Amplify Gen 3 Postgres';
+      badge.classList.add('live');
+      badge.title = `The gate runs as PostgreSQL SECURITY DEFINER RPCs in the deployed Amplify Gen 3 backend (${backend.backendUrl}). Every call is a real Data API request.`;
+    } else {
+      badge.textContent = 'Local simulator';
+      badge.classList.remove('live');
+      badge.title = 'This build runs the gate in your browser; the SQL is the same';
+    }
+  }
+  const foot = document.querySelector('.footer-inner span');
+  if (foot) {
+    foot.textContent = backend.mode === 'amplify'
+      ? 'Warrant · synthetic sample data (sample/synthetic) · live on AWS Amplify Gen 3 (PostgreSQL gate + tamper-evident hash chain)'
+      : 'Warrant · sample data is synthetic (sample/synthetic) · runs in your browser with no account';
+  }
+}
+
+function applyBackendUi() {
+  const owner = backend.canManageWarrants;
+  const formCard = $('#warrant-form') ? $('#warrant-form').closest('.form-card') : null;
+  const note = $('#owner-only-note');
+  if (formCard) formCard.hidden = !owner;
+  if (note) note.hidden = owner;
+}
+
+async function init() {
   initTheme();
   buildToolChecks();
   renderCodeDictionary();
   resetWarrantForm();
-  syncGateForm();
 
   $('#gate-form').addEventListener('submit', (ev) => { ev.preventDefault(); askGate(); });
   $('#gate-warrant').addEventListener('change', syncToolSelect);
@@ -611,6 +673,21 @@ function init() {
 
   window.addEventListener('hashchange', applyRoute);
 
+  // Load the live backend snapshot (no-op for the in-browser simulator).
+  // If the deployed backend cannot be reached the page still works in
+  // simulator mode instead of showing an empty console.
+  if (backend.mode === 'amplify') {
+    try {
+      await backend.init();
+    } catch (err) {
+      console.warn('Live backend unreachable — falling back to the browser simulator:', err);
+      backend = new LocalBackend();
+      showToast(`Live backend unreachable (${err.message}) — showing the local simulator instead.`);
+    }
+  }
+
+  updateModeBadge();
+  applyBackendUi();
   applyRoute();
 }
 

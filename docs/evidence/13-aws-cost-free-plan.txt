@@ -1,0 +1,33 @@
+# AWS billing / cost check after deploy — 2026-12-31T07:42:08Z
+$ aws ce get-cost-and-usage --time-period Start=2026-12-01,End=2027-01-01 --granularity MONTHLY --metrics UnblendedCost --region us-east-1
+{
+    "ResultsByTime": [
+        {
+            "TimePeriod": {
+                "Start": "2026-12-01",
+                "End": "2027-01-01"
+            },
+            "Total": {
+                "UnblendedCost": {
+                    "Amount": "0",
+                    "Unit": "USD"
+                }
+            },
+            "Groups": [],
+            "Estimated": true
+        }
+    ],
+    "DimensionValueAttributes": []
+}
+
+# AWS Free plan (console, 2026-12-31 16:22 KST): 무료 플랜 / 잔여 182일(2027-06-30까지) / 크레딧 $100.00 / 미수 $0.00
+#   evidence: 04-aws-console-status.png (Free plan, credits $100, due $0); no card on file, no plan upgrade.
+
+$ aws amplifygen3 app get --app warrant-gate --output json | (selected fields)
+AppName: warrant-gate
+Backend.Status: READY · MonthlyBackendCapacityUnitHours: 0.0
+Security.Firewall: Secured by default
+Env preview -> https://preview-6h7c--warrant-gate.amplify.app
+Env production -> https://warrant-gate.amplify.app
+
+$ aws amplifygen3 deployment list --app warrant-gate --env production --output json | (id/status/url)

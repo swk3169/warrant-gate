@@ -1,0 +1,31 @@
+
+=== aws amplifygen3 migration list --app warrant-gate --env preview 2026-12-31T07:35:30Z ===
+Migrations for environment 'preview' of app 'warrant-gate': 1 applied, 0 pending
+  Latest migration run: SUCCEEDED (deployment bnrncne1et)
+
+  MIGRATION                                                STATUS   APPLIED AT            DEPLOYMENT
+  20261231073051_warrant_gate_schema_seed_and_demo_tamper  applied  2026-12-31 16:34 KST  bnrncne1et
+exit=0
+
+=== aws amplifygen3 db lint --env preview --level info --fail-on error --psql psql ===
+psql: error: connection to server at "source-upload-bd27e3--warrant-gate.db.amplify.app" (15.135.53.73), port 5432 failed: Connection refused
+	Is the server running on that host and accepting TCP/IP connections?
+connection to server at "source-upload-bd27e3--warrant-gate.db.amplify.app" (52.65.75.223), port 5432 failed: Connection refused
+	Is the server running on that host and accepting TCP/IP connections?
+connection to server at "source-upload-bd27e3--warrant-gate.db.amplify.app" (13.237.93.30), port 5432 failed: Connection refused
+	Is the server running on that host and accepting TCP/IP connections?
+Hint: Check the environment's backend is deployed: 'aws amplifygen3 env get'
+exit=255
+
+=== aws amplifygen3 db query "select version()" --env preview --psql psql  (2026-12-31T07:36Z) ===
+psql: error: connection to server at "source-upload-bd27e3--warrant-gate.db.amplify.app" (52.65.75.223), port 5432 failed: Connection refused
+	Is the server running on that host and accepting TCP/IP connections?
+connection to server at "source-upload-bd27e3--warrant-gate.db.amplify.app" (15.135.53.73), port 5432 failed: Connection refused
+	Is the server running on that host and accepting TCP/IP connections?
+connection to server at "source-upload-bd27e3--warrant-gate.db.amplify.app" (13.237.93.30), port 5432 failed: Connection refused
+	Is the server running on that host and accepting TCP/IP connections?
+Hint: Check your SQL. Check the environment's backend is deployed: 'aws amplifygen3 env get'
+
+NOTE: this sandbox allows outbound TCP only on 22,43,80,443,465,587,993; PostgreSQL 5432 is blocked,
+so cloud db query/lint (direct psql to *.db.amplify.app:5432) cannot connect from here.
+RLS/grants were verified through the public Data API instead (see 10-live-api-verification.txt).

@@ -1,0 +1,24 @@
+{
+  "name": "warrant-gate",
+  "env": {
+    "production": {},
+    "preview": {}
+  },
+  "deploy": {
+    // No framework and no npm dependencies in the browser build: the static
+    // ES modules in frontend/ are published as-is by scripts/build_site.mjs,
+    // which also writes dist/config.js from AMPLIFY_BACKEND_URL and
+    // AMPLIFY_BACKEND_PUBLISHABLE_KEY (public values injected at deploy time).
+    "install": "true",
+    "build": "node scripts/build_site.mjs",
+    "output_directory": "dist"
+  },
+  "backend": {
+    "auth": {
+      "appName": "warrant-gate",
+      "emailAndPassword": {
+        "enabled": true
+      }
+    }
+  }
+}

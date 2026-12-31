@@ -88,3 +88,54 @@ PASS  no uncaught page errors
 
 ALL UI CHECKS PASSED — 29/29
 ```
+
+=== Live deployment verification — 2026-12-31 16:33~16:42 KST (AWS Amplify Gen 3, ap-southeast-2, Basic $0) ===
+
+--- node tests/test_migration.mjs (the deployed migration file on PGlite) ---
+ok  applied 20261231073051_warrant_gate_schema_seed_and_demo_tamper.sql
+PASS  seed chain intact (checked=3)
+PASS  tamper edited R-000001 $4000 -> $4100
+PASS  verify_chain detects tamper (first_bad_receipt=R-000001)
+PASS  reset rebuilt the chain (checked=3)
+PASS  chain intact after reset
+PASS  ALLOW OK R-000004
+PASS  DENY OVER_PER_ACTION_CAP R-000005
+PASS  DENY WARRANT_REVOKED R-000006
+PASS  DENY TOOL_NOT_GRANTED R-000007
+PASS  revoke_warrant works
+PASS  chain intact after full loop (checked=8)
+PASS  anon direct INSERT into ledger_entries is denied
+
+MIGRATION TEST PASSED
+
+--- python3 tests/live_api_e2e.py (LIVE production Data API as anon) ---
+
+PASS  GET /rest/workspaces (anon, RLS demo row)  200 [{'id': '11111111-1111-4111-8111-111111111111', 'name': 'Harbor Street Studio (sample)', 'is_demo': True}]
+PASS  ALLOW · OK  R-000004 hash 56988b32225d… remaining 42000
+PASS  DENY · OVER_PER_ACTION_CAP  R-000005
+PASS  DENY · WARRANT_REVOKED  R-000006
+PASS  DENY · TOOL_NOT_GRANTED  R-000007
+PASS  revoke_warrant (Billing Bot)  control receipt R-000008
+PASS  next call after revoke → DENY · WARRANT_REVOKED  R-000009
+PASS  verify_chain → intact  checked 9, head 68f346a5eb1b…
+PASS  simulate_tamper_demo edits R-000001  4000 → 4100 cents
+PASS  verify_chain → TAMPER DETECTED  first_bad_receipt R-000001 · ENTRY_HASH_MISMATCH: entry content was modified after it was written
+PASS  reset_demo_workspace  checked 3
+PASS  verify_chain → intact after reset  checked 3
+PASS  anon direct INSERT into ledger_entries is denied  HTTP 401 42501
+
+ALL LIVE API CHECKS PASSED
+exit=0
+
+--- live browser E2E on https://warrant-gate.amplify.app (remote Chrome, no sign-in) ---
+PASS  page loads HTTP 200, mode badge 'LIVE · AWS Amplify Gen 3 Postgres' (config.js injected at build)
+PASS  scenario allow -> ✓ ALLOWED · OK · R-000004
+PASS  scenario cap -> ⛔ DENIED · OVER_PER_ACTION_CAP · R-000005
+PASS  scenario revoked -> ⛔ DENIED · WARRANT_REVOKED · R-000006
+PASS  scenario tool -> ⛔ DENIED · TOOL_NOT_GRANTED · R-000007
+PASS  Warrants page: owner-only note (form + Edit hidden for anon); revoke Billing Bot -> REVOKED_BY_OWNER R-000008
+PASS  call after revoke -> ⛔ DENIED · WARRANT_REVOKED · R-000009
+PASS  Ledger Verify chain -> ✓ CHAIN INTACT — 9 receipts verified
+PASS  Simulate tampering -> ✗ TAMPER DETECTED — first broken receipt R-000001 · ENTRY_HASH_MISMATCH (R-000001 $40 -> $41 highlighted)
+PASS  Reset sample workspace -> 3 opening receipts rebuilt; Verify chain -> ✓ CHAIN INTACT — 3 receipts verified
+Screenshots: docs/evidence/08-live-gate-console.png, 09-live-ledger-tampered.png, 12-live-ledger-verified.png
