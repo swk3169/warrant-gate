@@ -1,0 +1,40 @@
+# dependencies
+node_modules/
+.pnp/
+.pnp.js
+
+# environment / secrets — never commit real keys
+.env
+.env.*
+!.env.example
+
+# build output
+dist/
+build/
+.next/
+out/
+
+# python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# test / tooling artifacts
+test-results/
+playwright-report/
+coverage/
+*.log
+
+# local playgrounds — keep the repo only for the app
+tmpbuild/
+tmp/
+pgdata/
+*.tsbuildinfo
+
+# editors / OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json

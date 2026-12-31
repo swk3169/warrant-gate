@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Warrant — a prompt is a suggestion. A warrant is a gate.</title>
+  <meta name="description" content="Warrant gives AI agents written authority: which tools, how much per action, how much per day, until when — enforced by a Postgres gate and recorded in a tamper-evident ledger.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#/" aria-label="Warrant — home">
+        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+          <path d="M16 2 4 6v8c0 7.2 4.9 13.4 12 16 7.1-2.6 12-8.8 12-16V6L16 2Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+          <path d="M10.5 16.2l3.6 3.6 7.4-7.6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="brand-text">
+          <span class="brand-name">Warrant</span>
+          <span class="brand-sub">Written authority for AI agents</span>
+        </span>
+      </a>
+
+      <nav class="tabs" aria-label="Primary">
+        <a href="#/" data-nav="gate">Gate console</a>
+        <a href="#/warrants" data-nav="warrants">Warrants</a>
+        <a href="#/ledger" data-nav="ledger">Ledger</a>
+      </nav>
+
+      <div class="topbar-meta">
+        <span class="ws-badge" title="You are viewing the public sample workspace — no sign-in required">
+          <span class="ws-dot" aria-hidden="true"></span>
+          <span class="ws-name">Sample workspace</span>
+        </span>
+        <span class="mode-badge" id="mode-badge" title="This build runs the gate in your browser; the SQL is the same">Local simulator</span>
+        <button class="btn ghost sm" id="theme-toggle" type="button" aria-label="Switch colour theme">Light</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="page">
+
+    <!-- ============================== GATE CONSOLE ============================== -->
+    <section id="view-gate" class="view" aria-labelledby="gate-h1">
+      <div class="hero">
+        <p class="eyebrow">#workplace-efficiency · AI agent authority ledger</p>
+        <h1 id="gate-h1">A prompt is a suggestion.<br><span class="accent">A warrant is a gate.</span></h1>
+        <p class="lede">
+          Give an AI agent written authority — which tools, how much per action, how much per day, until when.
+          A PostgreSQL function checks every request before it happens, and records every decision, allowed or denied,
+          in a SHA-256 hash chain. No sign-in needed: try it below.
+        </p>
+      </div>
+
+      <div class="gate-grid">
+        <section class="card ask-card" aria-labelledby="ask-title">
+          <div class="card-head">
+            <h2 id="ask-title">Ask the gate</h2>
+            <p class="hint">Every attempt becomes a receipt — refusals included.</p>
+          </div>
+
+          <form id="gate-form" novalidate>
+            <div class="field">
+              <label for="gate-warrant">Agent &amp; warrant</label>
+              <select id="gate-warrant" name="warrant"></select>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="gate-tool">Tool the agent wants to call</label>
+                <select id="gate-tool" name="tool"></select>
+              </div>
+              <div class="field">
+                <label for="gate-amount">Amount (USD)</label>
+                <input id="gate-amount" name="amount" type="number" inputmode="decimal" step="0.01" value="40.00" autocomplete="off">
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="gate-counterparty">Counterparty <span class="opt">(optional)</span></label>
+              <input id="gate-counterparty" name="counterparty" type="text" maxlength="80" value="customer #1042" autocomplete="off">
+            </div>
+
+            <div class="form-error" id="gate-error" role="alert" hidden></div>
+
+            <button class="btn primary lg" id="ask-btn" type="submit">Ask the gate</button>
+          </form>
+
+          <div id="verdict" class="verdict" aria-live="polite" hidden></div>
+        </section>
+
+        <aside class="side-col">
+          <section class="card" aria-labelledby="scenario-title">
+            <div class="card-head">
+              <h2 id="scenario-title">Try it in one click</h2>
+              <p class="hint">Each button asks the gate with a preset. Run them in order for the full loop.</p>
+            </div>
+            <div class="scenarios" id="scenarios">
+              <button class="scenario" type="button" data-scenario="allow">
+                <span class="scenario-icon ok" aria-hidden="true">✓</span>
+                <span class="scenario-body">
+                  <strong>Allowed within the mandate</strong>
+                  <span>Support Bot · issue_refund · $40</span>
+                </span>
+              </button>
+              <button class="scenario" type="button" data-scenario="cap">
+                <span class="scenario-icon deny" aria-hidden="true">⛔</span>
+                <span class="scenario-body">
+                  <strong>Over the per-action cap</strong>
+                  <span>Support Bot · issue_refund · $250 (cap $200)</span>
+                </span>
+              </button>
+              <button class="scenario" type="button" data-scenario="revoked">
+                <span class="scenario-icon deny" aria-hidden="true">⛔</span>
+                <span class="scenario-body">
+                  <strong>Revoked mid-flight</strong>
+                  <span>Inbox Triage · send_email · $0</span>
+                </span>
+              </button>
+              <button class="scenario" type="button" data-scenario="tool">
+                <span class="scenario-icon deny" aria-hidden="true">⛔</span>
+                <span class="scenario-body">
+                  <strong>Tool not on the warrant</strong>
+                  <span>Support Bot · export_customers · $0</span>
+                </span>
+              </button>
+            </div>
+          </section>
+
+          <section class="card" aria-labelledby="order-title">
+            <div class="card-head">
+              <h2 id="order-title">Decision order</h2>
+              <p class="hint">The first rule that fails sets the reason code. The prompt is never consulted.</p>
+            </div>
+            <ol class="order-list">
+              <li><code>WARRANT_REVOKED</code> — owner pressed revoke</li>
+              <li><code>WARRANT_EXPIRED</code> — past <code>expires_at</code></li>
+              <li><code>TOOL_NOT_GRANTED</code> — tool not in the warrant</li>
+              <li><code>INVALID_AMOUNT</code> — missing or negative</li>
+              <li><code>OVER_PER_ACTION_CAP</code></li>
+              <li><code>OVER_DAILY_CAP</code> — today’s spend + this call</li>
+              <li><code>OK</code> — allowed and receipted</li>
+            </ol>
+          </section>
+        </aside>
+      </div>
+
+      <section class="card recent-card" aria-labelledby="recent-title">
+        <div class="card-head row-head">
+          <div>
+            <h2 id="recent-title">Recent decisions</h2>
+            <p class="hint">The last five receipts in the ledger — allowed and denied alike.</p>
+          </div>
+          <a class="btn ghost sm" href="#/ledger">Open the ledger →</a>
+        </div>
+        <div id="recent-list" class="recent-list"></div>
+      </section>
+
+      <section class="how" aria-labelledby="how-title">
+        <h2 id="how-title">How it works</h2>
+        <div class="how-grid">
+          <div class="how-item">
+            <span class="step">1</span>
+            <h3>Issue a warrant</h3>
+            <p>One sentence of authority: the agent, the tools it may call, the per-action and per-day caps, and an expiry time.</p>
+          </div>
+          <div class="how-item">
+            <span class="step">2</span>
+            <h3>Ask the gate</h3>
+            <p>A Postgres <code>SECURITY DEFINER</code> function checks the rules in one transaction. The model cannot argue with a <code>WHERE</code> clause.</p>
+          </div>
+          <div class="how-item">
+            <span class="step">3</span>
+            <h3>Verify the ledger</h3>
+            <p>Every decision is chained by SHA-256 to the one before it. Edit a single row and <em>Verify chain</em> stops at that receipt.</p>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- ============================== WARRANTS ============================== -->
+    <section id="view-warrants" class="view" aria-labelledby="warrants-h1" hidden>
+      <div class="view-head">
+        <div>
+          <h1 id="warrants-h1">Warrants</h1>
+          <p class="lede-sm">Written authority for each agent. Revoke one and the very next call is refused.</p>
+        </div>
+        <div class="view-actions">
+          <button class="btn ghost" type="button" data-action="reset">Reset sample workspace</button>
+        </div>
+      </div>
+
+      <div class="notice" id="warrants-notice" role="status" hidden></div>
+
+      <div id="warrant-list" class="warrant-grid"></div>
+
+      <section class="card form-card" aria-labelledby="warrant-form-title">
+        <div class="card-head row-head">
+          <div>
+            <h2 id="warrant-form-title">New warrant</h2>
+            <p class="hint" id="warrant-form-hint">Write one sentence of authority for an agent in this sample workspace.</p>
+          </div>
+          <button class="btn ghost sm" type="button" id="cancel-edit" hidden>Cancel edit</button>
+        </div>
+
+        <form id="warrant-form" novalidate>
+          <div class="field-row">
+            <div class="field">
+              <label for="w-agent">Agent name</label>
+              <input id="w-agent" name="agentName" type="text" maxlength="60" placeholder="e.g. Research Bot" autocomplete="off">
+            </div>
+            <div class="field">
+              <label for="w-granted">Granted by</label>
+              <input id="w-granted" name="grantedBy" type="text" maxlength="60" value="WooKyu" autocomplete="off">
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="w-purpose">Purpose <span class="opt">(optional)</span></label>
+            <input id="w-purpose" name="purpose" type="text" maxlength="140" placeholder="What is this agent allowed to do?" autocomplete="off">
+          </div>
+
+          <fieldset class="field tools-field">
+            <legend>Allowed tools</legend>
+            <div class="tool-checks" id="w-tools"></div>
+          </fieldset>
+
+          <div class="field-row three">
+            <div class="field">
+              <label for="w-per-action">Per-action cap (USD)</label>
+              <input id="w-per-action" name="perAction" type="number" inputmode="decimal" step="0.01" min="0" value="100.00">
+            </div>
+            <div class="field">
+              <label for="w-per-day">Per-day cap (USD)</label>
+              <input id="w-per-day" name="perDay" type="number" inputmode="decimal" step="0.01" min="0" value="300.00">
+            </div>
+            <div class="field">
+              <label for="w-expires">Expires at (your local time)</label>
+              <input id="w-expires" name="expiresAt" type="datetime-local">
+            </div>
+          </div>
+
+          <div class="form-error" id="warrant-error" role="alert" hidden></div>
+
+          <button class="btn primary" type="submit" id="warrant-submit">Issue warrant</button>
+        </form>
+      </section>
+    </section>
+
+    <!-- ============================== LEDGER ============================== -->
+    <section id="view-ledger" class="view" aria-labelledby="ledger-h1" hidden>
+      <div class="view-head">
+        <div>
+          <h1 id="ledger-h1">Ledger</h1>
+          <p class="lede-sm">Append-only. Each entry’s hash covers the previous hash and the full decision — so a modified row cannot hide.</p>
+        </div>
+        <div class="view-actions">
+          <button class="btn ghost" type="button" data-action="reset">Reset sample workspace</button>
+        </div>
+      </div>
+
+      <section class="card ledger-toolbar" aria-label="Ledger controls">
+        <div class="toolbar-row">
+          <div class="field inline">
+            <label for="ledger-filter">Show</label>
+            <select id="ledger-filter">
+              <option value="all">All entries</option>
+              <option value="allowed">Allowed</option>
+              <option value="denied">Denied</option>
+              <option value="control">Control events (revoke / edit)</option>
+            </select>
+          </div>
+          <div class="toolbar-buttons">
+            <button class="btn primary" type="button" data-action="verify">Verify chain</button>
+            <button class="btn danger-ghost" type="button" data-action="tamper" title="Edit one row directly in the table, the way a compromised admin would, then verify again">Simulate tampering</button>
+            <button class="btn ghost" type="button" data-action="csv">Export CSV</button>
+          </div>
+        </div>
+
+        <div id="verify-banner" class="verify-banner" role="status" hidden></div>
+      </section>
+
+      <section class="card table-card" aria-label="Ledger entries">
+        <div class="table-scroll">
+          <table class="ledger-table" id="ledger-table">
+            <thead>
+              <tr>
+                <th scope="col">Receipt</th>
+                <th scope="col">When (KST)</th>
+                <th scope="col">Agent</th>
+                <th scope="col">Tool</th>
+                <th scope="col" class="num">Amount</th>
+                <th scope="col">Counterparty</th>
+                <th scope="col">Decision</th>
+                <th scope="col">Reason code</th>
+                <th scope="col">Entry hash</th>
+              </tr>
+            </thead>
+            <tbody id="ledger-body"></tbody>
+          </table>
+        </div>
+        <p class="table-foot" id="ledger-foot"></p>
+      </section>
+
+      <section class="card" aria-labelledby="codes-title">
+        <div class="card-head">
+          <h2 id="codes-title">Reason-code dictionary</h2>
+          <p class="hint">Every receipt carries exactly one of these codes.</p>
+        </div>
+        <div id="code-dictionary" class="code-dictionary"></div>
+      </section>
+
+      <section class="card chain-note" aria-labelledby="chain-title">
+        <h2 id="chain-title">How the chain is computed</h2>
+        <pre class="formula">entry_hash = sha256(
+  prev_hash | receipt_no | warrant_id | tool | amount_cents
+  | counterparty | decision | reason_code | occurred_at
+)   // occurred_at = YYYY-MM-DDTHH:MM:SS.ffffffZ (UTC)</pre>
+        <p class="hint">The first entry chains from <code>GENESIS</code>. The same formula runs when writing (Postgres <code>ledger_hash()</code>) and when verifying (<code>verify_chain()</code>).</p>
+      </section>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <span>Warrant · sample data is fictional · runs in your browser with no account</span>
+      <span class="mono">MIT License</span>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

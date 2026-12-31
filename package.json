@@ -1,0 +1,17 @@
+{
+  "name": "warrant-gate",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Warrant — written authority for AI agents. A prompt is a suggestion. A warrant is a gate.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "python3 -m http.server 4173 --directory frontend",
+    "test": "python3 tests/verify_logic.py && node tests/run_pglite.mjs",
+    "test:logic": "python3 tests/verify_logic.py",
+    "test:sql": "node tests/run_pglite.mjs"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4"
+  }
+}

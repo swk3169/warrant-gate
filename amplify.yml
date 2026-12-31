@@ -1,0 +1,19 @@
+# Amplify Hosting build settings for the static frontend in frontend/.
+# The frontend has no build step: the ES modules, CSS and HTML are published as-is.
+# (The Amplify Gen 3 backend — Postgres schema in sql/schema.sql + RPCs — is deployed
+#  separately with `aws amplifygen3 deploy`; see README → Deploy.)
+version: 1
+frontend:
+  phases:
+    preBuild:
+      commands:
+        - echo "Warrant static frontend — no build step required"
+    build:
+      commands:
+        - echo "Publishing frontend/ as static assets"
+  artifacts:
+    baseDirectory: frontend
+    files:
+      - '**/*'
+  cache:
+    paths: []
