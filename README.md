@@ -1,6 +1,13 @@
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![AWS Amplify Gen 3](https://img.shields.io/badge/AWS-Amplify%20Gen%203-ff9900)](https://warrant-gate.amplify.app)
+[![PostgreSQL 17](https://img.shields.io/badge/PostgreSQL-17-336791)](https://warrant-gate.amplify.app)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-warrant--gate.amplify.app-2563eb)](https://warrant-gate.amplify.app)
+
 # Warrant
 
 > **A prompt is a suggestion. A warrant is a gate.**
+
+[![Open the live app](https://img.shields.io/badge/%E2%96%B6%20Open%20the%20live%20app-warrant--gate.amplify.app-2563eb?style=for-the-badge)](https://warrant-gate.amplify.app)
 
 Warrant gives AI agents **written authority**: which tools an agent may call, how much it may spend
 per action and per day, and until when. A PostgreSQL function — not the prompt, not a system
@@ -11,8 +18,36 @@ written to a SHA-256 hash-chained ledger that anyone can verify.
 - Live app: **https://warrant-gate.amplify.app** — AWS Amplify Gen 3 (Basic plan, $0/month), no sign-in needed
 - Backend: https://warrant-gate.backend.amplify.app (managed PostgreSQL 17 + RLS + Data API)
 - Status: **deployed and verified live** — the gate, revocation, chain verification and tamper
-detection all run as PostgreSQL RPCs in the deployed Amplify Gen 3 backend. The demo video and the
-Builder Center post are still to come — see [Proof](#proof-of-the-amplify-skill).
+  detection all run as PostgreSQL RPCs in the deployed Amplify Gen 3 backend. The <3-minute demo
+  video and the Builder Center article are prepared for submission and will be linked here once
+  published.
+
+---
+
+## Live screenshots
+
+All screenshots below are from the **deployed production app** (https://warrant-gate.amplify.app),
+captured in a browser with no sign-in. The `LIVE · AWS Amplify Gen 3 Postgres` badge in the header
+means the page is calling the deployed Data API, not the in-browser simulator.
+
+| Gate console — live, no sign-in | Allowed within the mandate (`ALLOW · OK`) |
+|---|---|
+| ![Live gate console](docs/evidence/25-live-gate-console-clean.png) | ![ALLOW verdict](docs/evidence/20-live-allow-ok.png) |
+| **Denied — over the per-action cap** (`DENY · OVER_PER_ACTION_CAP`) | **Denied — revoked warrant** (`DENY · WARRANT_REVOKED`) |
+| ![DENY over per-action cap](docs/evidence/17-live-deny-over-per-action-cap.png) | ![DENY warrant revoked](docs/evidence/18-live-deny-warrant-revoked.png) |
+| **Warrants** — written authority per agent | **Ledger** — chain intact (live) |
+| ![Live warrants page](docs/evidence/19-live-warrants.png) | ![Live ledger verified](docs/evidence/12-live-ledger-verified.png) |
+| **Ledger** — tamper detected (`R-000001 · ENTRY_HASH_MISMATCH`) | **Dark theme** (same app, live) |
+| ![Live ledger tampered](docs/evidence/09-live-ledger-tampered.png) | ![Live dark theme](docs/evidence/24-live-dark-theme.png) |
+
+More: [6-receipt verified chain](docs/evidence/21-live-ledger-verified-6-receipts.png) ·
+[tamper at 6 receipts](docs/evidence/22-live-ledger-tampered.png) ·
+[verified after reset](docs/evidence/23-live-ledger-verified-after-reset.png) ·
+[mobile 390 px](docs/screenshots/07-mobile.png) (local simulator screenshot).
+
+The `docs/evidence/17`–`25` captures come from one live session on 2026-12-31 (receipt numbers
+follow that session's sequence: `R-000004` denied over cap, `R-000005` denied revoked, `R-000006`
+allowed). The sample workspace was reset to its 3 opening receipts afterwards.
 
 ---
 
@@ -34,10 +69,10 @@ Warrant is the missing layer: **capability is not authority.**
 |---|---|
 | **Warrant** | One sentence of authority: agent, allowed tools, per-action cap, per-day cap, expiry. |
 | **Gate** (`evaluate_action`) | Postgres `SECURITY DEFINER` RPC. Checks rules in a fixed order and records the decision **in the same transaction**. |
-| **Ledger** (`ledger_entries`) | Append-only. Every receipt's hash covers the previous hash, so editing one row breaks the chain at that receipt. |
+| **Ledger** (`ledger_entries`) | Append-only by grant. Every receipt's hash covers the previous hash, so editing one row breaks the chain at that receipt. |
 | **Revoke** (`revoke_warrant`) | One click. Adds a control entry, and the very next call is `DENY — WARRANT_REVOKED`. |
 | **Verify chain** (`verify_chain`) | Recomputes the whole chain from `GENESIS` and names the first broken receipt. |
-| **Demo workspace** | Public, no sign-in: three sample warrants, two scenarios in one click, tamper simulation, reset. |
+| **Demo workspace** | Public, no sign-in: three sample warrants, four scenarios in one click, tamper simulation, reset. |
 
 ### Reason codes
 
@@ -61,6 +96,37 @@ WARRANT_REVOKED → WARRANT_EXPIRED → TOOL_NOT_GRANTED → INVALID_AMOUNT
 → OVER_PER_ACTION_CAP → OVER_DAILY_CAP → OK
 ```
 
+## Core invariants
+
+These are the properties the code and tests are built around — and their limits.
+
+- **ALLOW is a receipt.** Every allowed call writes a ledger row in the same transaction as the
+  decision, with the next receipt number for that workspace (`R-0000NN`) and a hash chained to the
+  previous row. An approval cannot exist without its receipt.
+- **DENY is a receipt too.** A refusal is recorded with the same care as an approval, with exactly
+  one reason code from the fixed order above. Refusals are evidence of what the agent was *not*
+  allowed to do.
+- **REVOKE is immediate and recorded.** `revoke_warrant` writes a control entry
+  (`REVOKED_BY_OWNER`, tool `warrant.revoke`) and the very next gate call is
+  `DENY · WARRANT_REVOKED`, whatever the model's prompt says.
+- **VERIFY CHAIN recomputes from `GENESIS`.** `verify_chain()` re-hashes every receipt with
+  `ledger_hash()` and stops at the first row whose hash or `prev_hash` no longer matches, naming the
+  receipt and the failure (`ENTRY_HASH_MISMATCH` / `PREV_HASH_MISMATCH`).
+- **Tamper-evident, not immutable.** Someone with direct table access can change a row; the chain
+  does not make that physically impossible and does not undo it. It makes the change *detectable* at
+  that receipt on the next verification. `reset_demo_workspace()` rebuilds the public sample
+  workspace.
+- **No client writes to the ledger.** `anon` and `authenticated` hold `SELECT` only on
+  `ledger_entries`; the only writer is the `SECURITY DEFINER` gate (and `revoke_warrant` /
+  `reset_demo_workspace` for control entries). The one demo-only exception is
+  `simulate_tamper_demo()`, which edits a single row exclusively inside the public `is_demo`
+  workspace so a visitor can watch the chain catch it.
+- **Synthetic data only.** The sample workspace (`sample/synthetic`) is invented — agents,
+  customers and companies are fictional and no real person or company is represented.
+- **The public sample workspace is shared.** Anyone can ask the gate, revoke one of the three sample
+  warrants, tamper with the sample ledger or reset it. That is the point of a no-login demo; private
+  workspaces (owned by an `auth.uid()`) are governed by the same RLS policies with owner-only access.
+
 ## Try it in 30 seconds (no account, no install)
 
 **Live (nothing to install):** open **https://warrant-gate.amplify.app** — the page runs against the
@@ -72,9 +138,6 @@ deployed Amplify Gen 3 backend and shows a green `LIVE · AWS Amplify Gen 3 Post
 python3 -m http.server 4173 --directory frontend
 # open http://localhost:4173
 ```
-
-All sample data is **synthetic** (`sample/synthetic`): the workspace, agents, customers and
-companies are invented and no real person or company is represented.
 
 The page is plain HTML + ES modules with zero dependencies. It runs a **LocalBackend** in the
 browser whose gate is a line-for-line mirror of `sql/schema.sql` (`frontend/gate-engine.js`), so the
@@ -91,6 +154,24 @@ issue a new one, or edit one and watch the next gate call change.
 
 ## Architecture
 
+```mermaid
+flowchart TD
+    B["Browser — static ES modules (no build step)<br/>Gate console · Warrants · Ledger"]
+    B --> API["api.js"]
+    API -->|"local dev (no config.js)"| LB["LocalBackend<br/>gate-engine.js — in-browser mirror"]
+    API -->|"deployed"| AB["AmplifyBackend<br/>fetch → Amplify Data API"]
+    AB -->|"publishable key → role anon<br/>or JWT → authenticated"| DAPI["Amplify Gen 3 Data API<br/>(PostgREST-compatible RPCs)"]
+    DAPI --> PG["PostgreSQL 17 — public.evaluate_action() [SECURITY DEFINER]"]
+    PG --> V["visibility: demo workspace, or owner_id = auth.uid()"]
+    PG --> L["pg_advisory_xact_lock(workspace)<br/>serialise ledger writes"]
+    PG --> R["rules: revoked → expired → tool → amount → per-action → daily"]
+    PG --> H["ledger_hash(prev | receipt | … | occurred_at) — SHA-256 chain"]
+    PG --> I["INSERT ledger_entries (ALLOW and DENY)<br/>+ return decision"]
+    DAPI --> RD["reads: workspaces / warrants / ledger_entries (RLS)<br/>anon: is_demo rows only · authenticated: is_demo + own<br/>no INSERT/UPDATE/DELETE grant on ledger_entries"]
+```
+
+Plain-text version of the same picture:
+
 ```
  Browser (frontend/ — static ES modules, no build step)
    │
@@ -103,7 +184,7 @@ issue a new one, or edit one and watch the next gate call change.
               Amplify Data API  (PostgREST-compatible)
                        │
                        ▼
-        PostgreSQL — public.evaluate_action()   [SECURITY DEFINER]
+        PostgreSQL 17 — public.evaluate_action()   [SECURITY DEFINER]
           ├─ visibility: demo workspace, or owner_id = auth.uid()
           ├─ pg_advisory_xact_lock(workspace)        ← serialise ledger writes
           ├─ rules: revoked → expired → tool → amount → per-action → daily
@@ -146,20 +227,36 @@ The first entry chains from `GENESIS`. `public.ledger_hash()` is the single form
 - `ledger_entries` — `decision` (`ALLOW` | `DENY`), `reason_code`, `payload jsonb`, `receipt_no`,
   `occurred_at`, `prev_hash`, `entry_hash`, unique `(workspace_id, receipt_no)`
 
-## Tests
+## Verification
 
-Three independent layers, all runnable offline.
+Every number below is from a run recorded in [`docs/TEST_LOG.md`](docs/TEST_LOG.md) and
+`docs/evidence/` (2026-12-31 KST).
 
-| Layer | Command | What it proves |
+| Check | Result | Where |
 |---|---|---|
-| SQL gate on a real PostgreSQL engine (PGlite 0.6.4 / PostgreSQL 19.0 WASM) | `npm install && npm run test:sql` | T0–T13: ALLOW → DENY (cap, tool, amount, daily) → revoke → DENY revoked → expired → verify → tamper detect → anon write denied → reset → RLS isolation |
-| The deployed migration file itself (PGlite) | `npm run test:migration` | applies `migrations/<timestamp>_*.sql` exactly as `deploy` does: seed chain intact → `simulate_tamper_demo` → `verify_chain` breaks at R-000001 → `reset_demo_workspace` → 4 gate scenarios → revoke → anon direct INSERT denied |
-| Live Data API E2E against the deployed Amplify Gen 3 backend (as `anon`) | `AMPLIFY_BACKEND_URL=... AMPLIFY_BACKEND_PUBLISHABLE_KEY=... python3 tests/live_api_e2e.py` | 13/13 checks on preview and production: the same loop plus `42501` on a direct ledger INSERT |
-| Pure-Python reference verifier | `python3 tests/verify_logic.py` | The same rules and hash chain in ~150 readable lines, no dependencies |
-| Headless browser UI test | `npm i -D playwright && npx playwright install chromium && node tests/ui_test.mjs` | 29 checks: scenarios, verdicts, revoke, verify, tamper alert, reset, new/edit warrant, CSV, mobile 390px, no page errors |
+| SQL gate suite on a real PostgreSQL engine (PGlite 0.6.4 / PostgreSQL 19.0 WASM): T0–T13 — ALLOW, DENY (cap, tool, amount, daily), revoke → DENY, expired, verify, tamper detect, anon write denied, reset, RLS isolation | **19/19 assertions** | `npm run test:sql` · `sql/test_gate.sql` |
+| Deployed migration file itself (`migrations/20261231073051_…sql`) on PGlite: seed → tamper → verify breaks at R-000001 → reset → 4 scenarios → revoke → anon INSERT denied | **12/12 checks** (`MIGRATION TEST PASSED`) | `npm run test:migration` · `docs/TEST_LOG.md` |
+| Pure-Python reference verifier — same rules and hash chain, no dependencies | **12/12 checks** | `python3 tests/verify_logic.py` |
+| Headless browser UI test (Chromium): scenarios, verdicts, revoke, verify, tamper alert, reset, new/edit warrant, CSV, mobile 390 px, no page errors | **29/29 checks** | `node tests/ui_test.mjs` · `docs/screenshots/` |
+| Live Data API E2E against the deployed Amplify Gen 3 backend (as `anon`), preview **and** production: full loop, verify, tamper, reset | **13/13 checks** on each | `tests/live_api_e2e.py` · `docs/evidence/10-live-api-verification.txt` |
+| `anon` direct `POST /rest/ledger_entries` (bypassing the gate) | **HTTP 401 · 42501 permission denied** | `docs/evidence/10-live-api-verification.txt` |
+| Live browser E2E on https://warrant-gate.amplify.app (no sign-in): 4 scenarios, revoke → next call DENIED, Verify chain → intact, Simulate tampering → TAMPER DETECTED at R-000001 `ENTRY_HASH_MISMATCH`, Reset → 3 receipts intact | **10/10 PASS** | `docs/evidence/08`, `09`, `12`, `17`–`25` |
+| Measured cost after deploy | **$0.00** (AWS Cost Explorer unblended cost; Free plan credits $100.00, due $0.00; backend usage 0.0 BCU-hours) | `docs/evidence/13-aws-cost-free-plan.txt` |
 
-Latest results are recorded in [`docs/TEST_LOG.md`](docs/TEST_LOG.md) (SQL 19/19 assertions,
-logic 12/12, UI 29/29). Screenshots the UI test takes are in [`docs/screenshots/`](docs/screenshots).
+Commands that produced the rows above:
+
+```bash
+npm install && npm run test:logic && npm run test:sql && npm run test:migration
+# headless UI (needs Playwright installed separately):
+npm i -D playwright && npx playwright install chromium && node tests/ui_test.mjs
+# live Data API E2E against the deployment:
+AMPLIFY_BACKEND_URL=https://warrant-gate.backend.amplify.app \
+AMPLIFY_BACKEND_PUBLISHABLE_KEY=... python3 tests/live_api_e2e.py
+```
+
+Not verified from this sandbox: `aws amplifygen3 db lint` / `db query` (they open psql to
+`*.db.amplify.app:5432`, which this environment blocks; see `11-db-lint-and-migrations.txt`).
+RLS and grants were checked through the Data API and by `tests/test_migration.mjs` on PGlite instead.
 
 ### SQL files
 
@@ -181,18 +278,18 @@ psql "$DATABASE_URL" -f sql/local_harness.sql -f sql/schema.sql -f sql/seed.sql 
 ## Ledger guarantees (what it is — and what it is not)
 
 - **Tamper-evident, not immutable.** Every receipt's hash covers the previous hash and the full
-decision, and `verify_chain()` recomputes the whole chain from `GENESIS`. If a row is edited directly
-in the table (by a DBA, a compromised admin or the demo's *Simulate tampering* button), the next
-verification fails at that receipt. That is evidence of tampering — it does not make the row
-physically impossible to change, and it cannot undo the edit; `reset_demo_workspace()` rebuilds the
-public sample workspace.
+  decision, and `verify_chain()` recomputes the whole chain from `GENESIS`. If a row is edited directly
+  in the table (by a DBA, a compromised admin or the demo's *Simulate tampering* button), the next
+  verification fails at that receipt. That is evidence of tampering — it does not make the row
+  physically impossible to change, and it cannot undo the edit; `reset_demo_workspace()` rebuilds the
+  public sample workspace.
 - **No client write access to the ledger.** `anon` and `authenticated` have `SELECT` only on
-`ledger_entries`; every receipt is written by the `SECURITY DEFINER` gate in the same transaction
-as the decision. (The one demo-only exception is `simulate_tamper_demo()`, which edits a single row
-exclusively inside the public `is_demo` workspace so a visitor can watch the chain catch it.)
+  `ledger_entries`; every receipt is written by the `SECURITY DEFINER` gate in the same transaction
+  as the decision. (The one demo-only exception is `simulate_tamper_demo()`, which edits a single row
+  exclusively inside the public `is_demo` workspace so a visitor can watch the chain catch it.)
 - **The public sample workspace is shared.** Anyone can ask the gate, revoke one of the three sample
-warrants, tamper with the sample ledger or reset it. That is the point of a no-login demo; private
-workspaces (owned by an `auth.uid()`) are governed by the same RLS policies with owner-only access.
+  warrants, tamper with the sample ledger or reset it. That is the point of a no-login demo; private
+  workspaces (owned by an `auth.uid()`) are governed by the same RLS policies with owner-only access.
 
 ## Deploy (Amplify Gen 3)
 
@@ -253,30 +350,8 @@ the Gen 3 deploy reads `amplify.jsonc`.
   `POST /rest/ledger_entries` is refused `HTTP 401 · 42501 permission denied`.
 - Evidence: `docs/evidence/07-amplify-deploy.txt` (create + deploy + URLs), `08-live-gate-console.png`,
   `09-live-ledger-tampered.png`, `10-live-api-verification.txt`, `11-db-lint-and-migrations.txt`,
-  `12-live-ledger-verified.png`, `13-aws-cost-free-plan.txt`, and preview copies `14`–`16`.
-- Not verified from this sandbox: `aws amplifygen3 db lint` / `db query` (they open psql to
-  `*.db.amplify.app:5432`, which this environment blocks; see `11-db-lint-and-migrations.txt`).
-  RLS/grants were checked through the Data API and by `tests/test_migration.mjs` on PGlite instead.
-
-## Proof of the Amplify skill
-
-The competition asks for proof that the AWS Agent Toolkit's Amplify skill was installed and used.
-Everything below is real output from this build (2026-12-31 KST), captured in `docs/evidence/`:
-
-- [x] `docs/evidence/01-aws-version.txt` — `aws --version` (2.44.11) + `aws amplifygen3 help`
-- [x] `docs/evidence/02-skill-install.txt` — `aws agent-toolkit add-skill --skill-name aws-amplify` (v3)
-- [x] `docs/evidence/03-skill-installed.txt` — `aws agent-toolkit list-installed-skills` (row: `aws-amplify`)
-- [x] `docs/evidence/04-aws-*` — AWS account / Free plan / Budget & credits console screenshots
-- [x] `docs/evidence/05-aws-sts-identity.txt`, `06-amplify-gen3-quotas.txt` — IAM identity and Gen 3 quotas
-- [x] `docs/evidence/05-build-journal.md` — timestamped build journal (scaffold → migration → deploy → fixes)
-- [x] `docs/evidence/07-amplify-deploy.txt` — `aws amplifygen3 create` + `deploy` (preview, production) output
-- [x] `docs/evidence/08-live-gate-console.png`, `09-live-ledger-tampered.png`, `12-live-ledger-verified.png` — live URL screenshots
-- [x] `docs/evidence/10-live-api-verification.txt` — live Data API E2E as `anon` (13/13 checks, preview + production)
-- [x] `docs/evidence/11-db-lint-and-migrations.txt` — `migration list` + db lint attempt (blocked port noted)
-- [x] `docs/evidence/13-aws-cost-free-plan.txt` — `aws ce get-cost-and-usage` $0 and app status
-- [x] **What this was built with:** the AWS Agent Toolkit's `aws-amplify` skill (Gen 3 references read before
-  scaffolding) inside an AI coding agent session; the build session loaded the skill's `SKILL.md` and followed
-  its Gen 3 workflow (`amplify.jsonc`, `migrations/`, `aws amplifygen3 deploy`, Data API RPCs, RLS/grants).
+  `12-live-ledger-verified.png`, `13-aws-cost-free-plan.txt`, preview copies `14`–`16`, and the
+  second live session `17`–`25`.
 
 ## Cost
 
@@ -290,6 +365,26 @@ Operational note: on the Basic plan a backend pauses after 7 days without use an
 limits reset at the start of the UTC month; the production plan keeps a 2-day visit cadence during
 judging (2027-01-16 → 2027-02-13 KST).
 
+## Proof of the Amplify skill
+
+The competition asks for proof that the AWS Agent Toolkit's Amplify skill was installed and used.
+Everything below is real output from this build (2026-12-31 KST), captured in `docs/evidence/`:
+
+- [x] [`docs/evidence/01-aws-version.txt`](docs/evidence/01-aws-version.txt) — `aws --version` (2.44.11) + `aws amplifygen3 help`
+- [x] [`docs/evidence/02-skill-install.txt`](docs/evidence/02-skill-install.txt) — `aws agent-toolkit add-skill --skill-name aws-amplify` (v3)
+- [x] [`docs/evidence/03-skill-installed.txt`](docs/evidence/03-skill-installed.txt) — `aws agent-toolkit list-installed-skills` (row: `aws-amplify`)
+- [x] [`docs/evidence/04-aws-console-home.png`](docs/evidence/04-aws-console-home.png), [`04-aws-console-status.png`](docs/evidence/04-aws-console-status.png), [`04-aws-settings-project-active.png`](docs/evidence/04-aws-settings-project-active.png) — AWS account / Free plan / Budget & credits console screenshots
+- [x] [`docs/evidence/05-aws-sts-identity.txt`](docs/evidence/05-aws-sts-identity.txt), [`06-amplify-gen3-quotas.txt`](docs/evidence/06-amplify-gen3-quotas.txt) — IAM identity and Gen 3 quotas
+- [x] [`docs/evidence/05-build-journal.md`](docs/evidence/05-build-journal.md) — timestamped build journal (scaffold → migration → deploy → fixes)
+- [x] [`docs/evidence/07-amplify-deploy.txt`](docs/evidence/07-amplify-deploy.txt) — `aws amplifygen3 create` + `deploy` (preview, production) output
+- [x] [`docs/evidence/08-live-gate-console.png`](docs/evidence/08-live-gate-console.png), [`09-live-ledger-tampered.png`](docs/evidence/09-live-ledger-tampered.png), [`12-live-ledger-verified.png`](docs/evidence/12-live-ledger-verified.png) — live URL screenshots (first session); [`17`](docs/evidence/17-live-deny-over-per-action-cap.png)–[`25`](docs/evidence/25-live-gate-console-clean.png) — second live session
+- [x] [`docs/evidence/10-live-api-verification.txt`](docs/evidence/10-live-api-verification.txt) — live Data API E2E as `anon` (13/13 checks, preview + production; 401/42501 on direct INSERT)
+- [x] [`docs/evidence/11-db-lint-and-migrations.txt`](docs/evidence/11-db-lint-and-migrations.txt) — `migration list` + db lint attempt (blocked port noted)
+- [x] [`docs/evidence/13-aws-cost-free-plan.txt`](docs/evidence/13-aws-cost-free-plan.txt) — `aws ce get-cost-and-usage` $0 and app status
+- [x] **What this was built with:** the AWS Agent Toolkit's `aws-amplify` skill (Gen 3 references read before
+  scaffolding) inside an AI coding agent session; the build session loaded the skill's `SKILL.md` and followed
+  its Gen 3 workflow (`amplify.jsonc`, `migrations/`, `aws amplifygen3 deploy`, Data API RPCs, RLS/grants).
+
 ## What I deliberately did not build
 
 - Multi-user workspaces, invitations, or roles beyond owner/anon
@@ -299,10 +394,21 @@ judging (2027-01-16 → 2027-02-13 KST).
 - A sign-in UI in this build: the public sample workspace needs no account, and issuing/editing a warrant
   is an owner action (`authenticated` only under RLS) — visitors can ask the gate, revoke and read
 
-## AI disclosure
+## Roadmap
 
-Built with AI assistance (an AI coding agent session) from my specification and test plan. Every
-gate rule in this repo is exercised by the SQL, Python and browser tests above.
+Not built yet — listed so the boundary of this build is clear.
+
+- **Second key for high-value tools.** A second approver for `pay_invoice` so large payments need
+  two authorities (mentioned in the Builder Center article as what I would add first).
+- **Sign-in UI in the deployed app.** The deployed build has no sign-in screen; the local simulator
+  has the new/edit/revoke warrant UI. Amplify Gen 3 auth is configured, and the RLS policies for
+  owner workspaces are already tested on PGlite (`T13a–c`).
+- **Offline verifier for exported CSV.** `Export CSV` downloads the ledger; a standalone script
+  that re-checks the hash chain from the CSV without the database would let an auditor verify outside
+  Postgres.
+- **Alerts on refusal spikes.** Today a denied call is a receipt only; no notification when an agent
+  starts hitting `DENY` repeatedly.
+- **Workspace membership.** Owner-only today; no sharing between `auth.uid()` users.
 
 ## License
 
