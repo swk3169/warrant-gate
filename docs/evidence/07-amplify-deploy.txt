@@ -48,7 +48,7 @@ exit=0
  "EnvironmentVariables": [
   {
    "Key": "AMPLIFY_BACKEND_BRANCH_ARN",
-   "Value": "arn:aws:amplifygen3:ap-southeast-2:417738521104:app/warrant-gate/environment/preview/branch/source-upload"
+   "Value": "arn:aws:amplifygen3:ap-southeast-2:[REDACTED_ACCOUNT_ID]:app/warrant-gate/environment/preview/branch/source-upload"
   },
   {
    "Key": "AMPLIFY_BACKEND_PUBLISHABLE_KEY",
@@ -136,7 +136,7 @@ Migrations:      SUCCEEDED — applied 20261231073051_warrant_gate_schema_seed_a
 Backend config:  Auth {"appName":"warrant-gate","emailAndPassword":{"enabled":true}}
 Env vars:        AMPLIFY_BACKEND_URL = https://warrant-gate.backend.amplify.app
                  AMPLIFY_APP_URL     = https://warrant-gate.amplify.app
-                 AMPLIFY_BACKEND_BRANCH_ARN = arn:aws:amplifygen3:ap-southeast-2:417738521104:app/warrant-gate/environment/production/branch/production
+                 AMPLIFY_BACKEND_BRANCH_ARN = arn:aws:amplifygen3:ap-southeast-2:[REDACTED_ACCOUNT_ID]:app/warrant-gate/environment/production/branch/production
                  (AMPLIFY_BACKEND_PUBLISHABLE_KEY omitted — public value, injected into dist/config.js at build)
 
 === $ aws amplifygen3 deployment list --app warrant-gate --env production ===

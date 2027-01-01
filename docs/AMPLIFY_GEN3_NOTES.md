@@ -1,6 +1,6 @@
 # Amplify Gen 3 notes — what is deployed, and how it maps to the local MVP
 
-**Deployed 2026-12-31 on AWS Amplify Gen 3** (`ap-southeast-2`, account 417738521104, Free plan /
+**Deployed 2026-12-31 on AWS Amplify Gen 3** (`ap-southeast-2`, account [REDACTED_ACCOUNT_ID], Free plan /
 Basic $0/month). The app is `warrant-gate`:
 
 | Environment | Site URL | Backend (Data API) URL | Deployment |

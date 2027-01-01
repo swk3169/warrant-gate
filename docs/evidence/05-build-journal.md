@@ -7,7 +7,7 @@ Time-ordered record of the AWS build session. Every line is from the actual sess
 |---|---|---|---|
 | 15:47 | evidence | Local MVP finished: SQL 19/19, Python 12/12, UI 29/29 on PGlite + headless Chromium | `docs/TEST_LOG.md` |
 | 15:53 | evidence | AWS CLI 2.44.11 + Node 24.24.0 checked; Agent Toolkit `aws-amplify` skill v3 installed | `01-aws-version.txt`, `02-skill-install.txt`, `03-skill-installed.txt` |
-| 16:20 | cost | AWS account 417738521104 "New Project" (ap-southeast-2), Free plan: $100 credits, $0 due, no card | `04-aws-console-status.png` |
+| 16:20 | cost | AWS account [REDACTED_ACCOUNT_ID] "New Project" (ap-southeast-2), Free plan: $100 credits, $0 due, no card | `04-aws-console-status.png` |
 | 16:27 | evidence | IAM user `warrant-cli`, `aws sts get-caller-identity`, amplifygen3 quotas (5 apps, 1 backend, 2 envs) | `05-aws-sts-identity.txt`, `06-amplify-gen3-quotas.txt` |
 | 16:30 | decision | Read the `aws-amplify` skill's Gen 3 references first (getting-started, backend-start, migrations, grants/RLS, endpoint, deploy). Chose Gen 3 with a managed Postgres backend + static ES-module frontend (no framework adapter, no npm dependency in the browser) | `.claude/skills/aws-amplify/references/*` |
 | 16:30 | scaffold | `aws amplifygen3 local init --type fullstack --app warrant-gate --skip-install` → `amplify.jsonc`, `migrations/`, `.secrets/`; `deploy.install` set to `true`, `deploy.build` = `node scripts/build_site.mjs`, output `dist/` | `amplify.jsonc` |
